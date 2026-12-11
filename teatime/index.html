@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<!-- viewport-fit=cover + safe-area отступы ниже: приложение не залезает под «чёлку» и полоску «Домой» -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Teatime — английский за чаем</title>
+<meta name="description" content="Teatime — спокойные уроки английского по 5–10 минут: живые бытовые фразы, американское произношение, повторение за голосом.">
+<meta name="theme-color" content="#FAF7F2">
+
+<!-- 1. Telegram Mini App SDK. Вне Telegram он тоже грузится, просто initData пустой. -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<!-- 2. Шрифт Nunito: мягкий, округлый, с кириллицей. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+
+<style>
+/* =========================================================
+   ТОКЕНЫ ДИЗАЙНА — все цвета, радиусы и тени в одном месте
+   ========================================================= */
+:root {
+  --bg: #FAF7F2;          /* тёплый молочный фон */
+  --card: #FFFFFF;
+  --line: #EAE4DA;        /* тонкая тёплая рамка */
+  --ink: #1F1E1C;         /* тёплый графит */
+  --muted: #6E6A63;       /* вторичный текст (контраст 5:1 на фоне) */
+  --soft: #F3EEE6;        /* подложки, неактивное */
+
+  --accent: #2F7A5F;      /* тёплый изумрудный — главный цвет */
+  --accent-press: #276A52;
+  --accent-soft: #E3EFE8;
+  --rec: #C8643B;         /* терракота — только для записи */
+  --rec-soft: #F8E7DE;
+  --almost: #9A6413;      /* «почти» — тёплый янтарь */
+  --almost-soft: #FBF0DC;
+  --gold: #E3B04B;
+
+  --r-card: 24px;
+  --r-btn: 16px;
+  --shadow: 0 1px 2px rgba(31, 30, 28, .04), 0 8px 24px rgba(31, 30, 28, .06);
+  --shadow-up: 0 -1px 0 var(--line), 0 -8px 24px rgba(31, 30, 28, .05);
+
+  /* Отступы безопасной зоны: берём больший из системного и телеграмовского
+     и добавляем отступ под кнопки Telegram в полноэкранном режиме. */
+  --sa-top: calc(max(env(safe-area-inset-top), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+  --sa-bottom: calc(max(env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.5 "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+  min-height: 100vh;
+  min-height: var(--tg-viewport-stable-height, 100dvh);
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid rgba(47, 122, 95, .55); outline-offset: 2px; border-radius: 12px; }
+h1, h2, h3, p { margin: 0; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Все экраны лежат в одной клетке сетки — при переходе оба видны и плавно меняются */
+#app { display: grid; max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: var(--tg-viewport-stable-height, 100dvh); }
+.screen { grid-area: 1 / 1; display: flex; flex-direction: column; min-height: 100vh; min-height: var(--tg-viewport-stable-height, 100dvh); padding: calc(var(--sa-top) + 12px) 16px calc(var(--sa-bottom) + 24px); }
+.screen[hidden] { display: none; }
+
+/* ---------- Кнопки ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 56px; padding: 0 22px; border-radius: var(--r-btn);
+  font-size: 17px; font-weight: 800; letter-spacing: .01em;
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .12s ease;
+  user-select: none; -webkit-user-select: none;
+}
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn--primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-press); }
+.btn--primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--accent-press); transform: translateY(2px); }
+.btn--soft { background: var(--card); color: var(--ink); border: 1.5px solid var(--line); box-shadow: 0 2px 0 var(--line); }
+.btn--soft:active:not(:disabled) { box-shadow: none; transform: translateY(2px); }
+.btn--ghost { color: var(--accent); min-height: 48px; }
+.btn--block { width: 100%; }
+.btn:disabled { opacity: .45; }
+@media (hover: hover) {
+  .btn--primary:hover:not(:disabled) { background: #2A7058; }
+  .btn--soft:hover:not(:disabled) { border-color: #DCD3C6; }
+}
+.icon-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+  background: var(--card); border: 1.5px solid var(--line); color: var(--ink);
+  transition: transform .12s ease, border-color .15s ease;
+}
+.icon-btn:active { transform: scale(.94); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow); }
+.eyebrow { font-size: 13px; font-weight: 700; color: var(--muted); }
+
+/* =========================================================
+   ГЛАВНЫЙ ЭКРАН
+   ========================================================= */
+.home__top { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.brand__logo { width: 44px; height: 44px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.brand__logo svg { width: 28px; height: 28px; }
+.brand__name { font-size: 22px; font-weight: 800; line-height: 1.1; }
+.brand__sub { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+.hello { padding: 20px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+.hello h1 { font-size: 24px; line-height: 1.2; font-weight: 800; }
+.hello p { margin-top: 6px; color: var(--muted); font-size: 15px; }
+.goal { position: relative; width: 84px; height: 84px; }
+.goal svg { width: 84px; height: 84px; transform: rotate(-90deg); }
+.goal circle { fill: none; stroke-width: 8; }
+.goal .track { stroke: var(--soft); }
+.goal .bar { stroke: var(--accent); stroke-linecap: round; }
+.goal__txt { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.05; }
+.goal__txt b { font-size: 20px; font-weight: 800; }
+.goal__txt span { font-size: 11px; color: var(--muted); font-weight: 700; }
+.streak { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); font-weight: 600; }
+.streak b { color: var(--ink); }
+.streak .i { width: 20px; height: 20px; color: var(--accent); }
+
+.section-title { margin: 28px 4px 12px; font-size: 15px; font-weight: 800; color: var(--muted); }
+.lessons { display: grid; gap: 12px; }
+.lesson-card { display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center; padding: 16px; text-align: left; width: 100%; transition: transform .12s ease, border-color .15s ease; }
+.lesson-card:active { transform: scale(.985); }
+.lesson-card__ico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--soft); color: var(--ink); }
+.lesson-card__ico .i { width: 26px; height: 26px; }
+.lesson-card h3 { font-size: 18px; font-weight: 800; line-height: 1.25; }
+.lesson-card p { font-size: 14px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.badge { font-size: 13px; font-weight: 800; padding: 6px 10px; border-radius: 999px; background: var(--soft); color: var(--muted); white-space: nowrap; }
+.badge--done { background: var(--accent-soft); color: var(--accent); }
+.badge--next { background: var(--accent); color: #fff; }
+.home__cta { margin-top: 24px; }
+.hint { display: flex; gap: 12px; margin-top: 20px; padding: 14px 16px; border-radius: 18px; background: var(--accent-soft); color: #234F3F; font-size: 14px; font-weight: 600; }
+.hint .i { color: var(--accent); margin-top: 1px; }
+
+/* =========================================================
+   ЭКРАН УРОКА
+   ========================================================= */
+.bar { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; }
+.bar.no-back { grid-template-columns: 1fr auto; }
+.bar.no-back .bar__back { display: none; }
+.bar__title { font-weight: 800; font-size: 16px; line-height: 1.2; }
+.bar__topic { font-size: 13px; font-weight: 700; color: var(--muted); }
+.bar__step { font-weight: 800; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.progress { margin-top: 12px; height: 10px; border-radius: 999px; background: #EDE7DD; overflow: hidden; }
+.progress__fill { height: 100%; width: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+
+.phrase-card { margin-top: 16px; padding: 18px 20px; }
+.phrase-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--soft); font-size: 13px; font-weight: 800; color: var(--muted); }
+.chip--us { background: #EEF1F8; color: #3A4F7A; }
+
+.phrase { margin-top: 12px; font-size: clamp(28px, 8vw, 36px); line-height: 1.22; font-weight: 800; letter-spacing: -.01em; }
+.word { display: inline-block; padding: 0 3px; margin: 0 -3px; border-radius: 10px; transition: background-color .15s ease, color .15s ease; cursor: pointer; }
+.word.is-on { background: var(--accent-soft); color: var(--accent); }
+.word:active { background: var(--soft); }
+.phrase__help { margin-top: 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+
+.ipa { margin-top: 12px; font-family: "Noto Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 17px; color: #4A4640; letter-spacing: .01em; }
+.ru-read { margin-top: 4px; font-size: 15px; color: var(--muted); font-weight: 600; }
+.ru-read b { color: var(--ink); font-weight: 700; }
+.hide-ru .ru-read { display: none; }
+.translation { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 18px; font-weight: 700; }
+.tip { margin-top: 12px; display: flex; gap: 12px; padding: 14px; border-radius: 18px; background: #FBF6EC; border: 1px solid #F0E6D3; }
+.tip .i { color: #B07A1E; margin-top: 2px; }
+.tip b { display: block; font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+.tip p { font-size: 15px; line-height: 1.45; color: #3C3832; }
+
+/* Кнопки прослушивания и записи */
+.controls { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.listen { flex-direction: column; gap: 2px; min-height: 68px; padding: 10px; border-radius: 20px; }
+.listen .i { width: 26px; height: 26px; }
+.listen small { font-size: 13px; font-weight: 700; opacity: .85; }
+.listen.is-playing { background: var(--accent-soft); color: var(--accent); border-color: #CFE3D8; }
+.wave { display: none; align-items: center; gap: 3px; height: 26px; }
+.listen.is-playing .wave { display: flex; }
+.listen.is-playing .listen__ico { display: none; }
+.wave i { width: 4px; height: 8px; border-radius: 2px; background: currentColor; }
+
+.record {
+  position: relative; grid-column: 1 / -1; min-height: 64px; border-radius: 20px;
+  background: var(--rec); color: #fff; box-shadow: 0 3px 0 #A9502C;
+}
+.record:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #A9502C; }
+.record.is-rec { background: #fff; color: var(--rec); box-shadow: inset 0 0 0 2px var(--rec); }
+.record__pulse { position: absolute; left: 22px; top: 50%; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%; background: var(--rec); opacity: 0; pointer-events: none; }
+.record__time { font-variant-numeric: tabular-nums; font-weight: 700; opacity: .8; }
+.levels { display: none; align-items: center; gap: 3px; height: 24px; }
+.record.is-rec .levels { display: flex; }
+.levels i { width: 4px; height: 4px; border-radius: 2px; background: var(--rec); transition: height .08s linear; }
+.voice-line { margin-top: 10px; text-align: center; font-size: 13px; color: var(--muted); font-weight: 600; }
+.voice-line button { color: var(--accent); font-weight: 800; padding: 6px 4px; }
+
+/* Разбор попытки */
+.feedback { margin-top: 14px; padding: 18px; }
+.feedback[hidden] { display: none; }
+.fb-head { display: flex; align-items: center; gap: 14px; }
+.score { position: relative; width: 64px; height: 64px; flex: none; }
+.score svg { width: 64px; height: 64px; transform: rotate(-90deg); }
+.score circle { fill: none; stroke-width: 7; }
+.score .track { stroke: var(--soft); }
+.score .bar { stroke: var(--accent); stroke-linecap: round; }
+.score.mid .bar { stroke: var(--gold); }
+.score.low .bar { stroke: var(--rec); }
+.score b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 800; }
+.fb-title { font-size: 18px; font-weight: 800; line-height: 1.25; }
+.fb-sub { font-size: 14px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.fb-words { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.fb-words span { padding: 6px 10px; border-radius: 10px; font-weight: 800; font-size: 15px; }
+.fb-words .ok { background: var(--accent-soft); color: var(--accent); }
+.fb-words .miss { background: var(--almost-soft); color: var(--almost); text-decoration: underline wavy rgba(154, 100, 19, .5); text-underline-offset: 4px; }
+.fb-heard { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.fb-heard q { color: var(--ink); font-weight: 700; }
+.fb-actions { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fb-actions .btn { min-height: 50px; font-size: 15px; padding: 0 10px; gap: 6px; white-space: nowrap; }
+.self-rate { margin-top: 14px; display: grid; gap: 8px; }
+.self-rate .btn { justify-content: flex-start; text-align: left; min-height: 52px; font-size: 16px; line-height: 1.25; padding: 8px 18px; }
+.self-rate .dot { width: 12px; height: 12px; border-radius: 50%; }
+.checklist { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.checklist li { display: flex; gap: 10px; font-size: 15px; }
+.checklist li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: var(--accent); }
+
+.lesson__foot { position: sticky; bottom: 0; margin: auto -16px calc((var(--sa-bottom) + 24px) * -1); padding: 12px 16px calc(var(--sa-bottom) + 12px); background: rgba(250, 247, 242, .96); box-shadow: var(--shadow-up); }
+.lesson__body { padding-bottom: 20px; }
+
+/* =========================================================
+   ЭКРАН ЗАВЕРШЕНИЯ
+   ========================================================= */
+.done { text-align: center; }
+.done__art { position: relative; width: 168px; height: 150px; margin: 12px auto 0; }
+.done__art svg { width: 100%; height: 100%; overflow: visible; }
+.done h1 { margin-top: 12px; font-size: 28px; font-weight: 800; line-height: 1.2; }
+.done__msg { margin: 8px auto 0; max-width: 34ch; color: var(--muted); font-weight: 600; }
+.stats { margin-top: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { padding: 14px 8px; }
+.stat b { display: block; font-size: 26px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--muted); font-weight: 700; }
+.results { margin-top: 14px; padding: 6px 16px; text-align: left; }
+.results li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 700; }
+.results li:last-child { border-bottom: 0; }
+.results ul { margin: 0; padding: 0; list-style: none; }
+.results small { flex: none; padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 13px; }
+.results .hi { background: var(--accent-soft); color: var(--accent); }
+.results .mid { background: var(--almost-soft); color: var(--almost); }
+.results .lo { background: var(--rec-soft); color: #9E4A26; }
+.results .skip { background: var(--soft); color: var(--muted); }
+.done__actions { margin-top: 22px; display: grid; gap: 10px; }
+.json { margin-top: 12px; text-align: left; padding: 12px; border-radius: 14px; background: var(--soft); font: 13px/1.4 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+.json[hidden] { display: none; }
+
+/* =========================================================
+   НАСТРОЙКИ (нижняя шторка) и ТОСТ
+   ========================================================= */
+.scrim { position: fixed; inset: 0; background: rgba(31, 30, 28, .32); z-index: 40; }
+.scrim[hidden], .sheet[hidden] { display: none; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-width: 560px; margin: 0 auto; max-height: 86vh; max-height: 86dvh; overflow: auto; background: var(--bg); border-radius: 28px 28px 0 0; padding: 10px 20px calc(var(--sa-bottom) + 20px); }
+.sheet__grip { width: 44px; height: 5px; border-radius: 3px; background: #DCD3C6; margin: 0 auto 14px; }
+.sheet h2 { font-size: 22px; font-weight: 800; }
+.field { margin-top: 20px; }
+.field > label, .field > .lbl { display: block; font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+.field small { display: block; color: var(--muted); font-size: 13px; margin-top: 6px; font-weight: 600; }
+select { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); font: inherit; font-size: 16px; color: var(--ink); }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 16px; background: var(--soft); }
+.seg button { min-height: 46px; border-radius: 12px; font-weight: 800; font-size: 15px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; font-weight: 700; width: 100%; text-align: left; }
+.switch__ui { position: relative; width: 52px; height: 32px; border-radius: 999px; background: #DCD3C6; transition: background-color .2s ease; flex: none; }
+.switch__ui::after { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15); transition: transform .2s var(--ease-out); }
+.switch[aria-checked="true"] .switch__ui { background: var(--accent); }
+.switch[aria-checked="true"] .switch__ui::after { transform: translateX(20px); }
+.sheet .danger { color: #9E4A26; }
+
+.toast { position: fixed; left: 50%; bottom: calc(var(--sa-bottom) + 96px); z-index: 60; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 700; text-align: center; opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Набор иконок (один стиль, одна толщина линии) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4V6z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-slow" viewBox="0 0 24 24"><path d="M3 16c0-4 3.5-7 8-7s8 3 8 7H3z"/><path d="M19 16c1.5 0 2.5-1 2.5-2.5S20 11 19 12"/><path d="M6 16v2.5M15 16v2.5"/><path d="M8 9.5 10 13l2-3.5 2 3.5"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.5"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19 13 11"/></symbol>
+  <symbol id="i-head" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m21 3-9 18-2.5-7.5L2 11z"/><path d="M21 3 9.5 13.5"/></symbol>
+  <symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+</svg>
+
+<div id="app">
+
+  <!-- ===================== ГЛАВНЫЙ ЭКРАН ===================== -->
+  <section class="screen" id="home" aria-labelledby="hello-title">
+    <header class="home__top">
+      <div class="brand">
+        <span class="brand__logo"><svg class="i"><use href="#i-cup"/></svg></span>
+        <span><span class="brand__name">Teatime</span><br><span class="brand__sub">Английский за чаем</span></span>
+      </div>
+      <button class="icon-btn" type="button" data-open-settings aria-label="Настройки голоса и подсказок"><svg class="i"><use href="#i-gear"/></svg></button>
+    </header>
+
+    <div class="card hello">
+      <div>
+        <h1 id="hello-title">Добрый день!</h1>
+        <p id="hello-sub">5–10 минут в день — и фразы сами начнут звучать.</p>
+      </div>
+      <div class="goal" role="img" aria-label="Цель на сегодня">
+        <svg viewBox="0 0 84 84"><circle class="track" cx="42" cy="42" r="36"/><circle class="bar" id="goal-bar" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2"/></svg>
+        <div class="goal__txt"><b id="goal-num">0/5</b><span>фраз сегодня</span></div>
+      </div>
+      <div class="streak"><svg class="i"><use href="#i-leaf"/></svg><span id="streak-txt">Начните сегодня — первая чашка всегда самая приятная.</span></div>
+    </div>
+
+    <h2 class="section-title">Уроки</h2>
+    <div class="lessons" id="lessons"></div>
+
+    <button class="btn btn--primary btn--block home__cta" type="button" id="home-cta">Начать урок</button>
+
+    <p class="hint"><svg class="i"><use href="#i-head"/></svg><span>Лучше всего — в наушниках: послушайте фразу, сразу повторите вслух, как эхо. Нажмите на любое слово, чтобы услышать его отдельно.</span></p>
+  </section>
+
+  <!-- ===================== ЭКРАН УРОКА ===================== -->
+  <section class="screen" id="lesson" hidden aria-labelledby="bar-title">
+    <div class="lesson__body">
+      <div class="bar" id="bar">
+        <button class="icon-btn bar__back" type="button" data-home aria-label="Вернуться к урокам"><svg class="i"><use href="#i-back"/></svg></button>
+        <div><p class="bar__title" id="bar-title">Teatime</p><p class="bar__topic" id="bar-topic">В кафе · уровень A1</p></div>
+        <p class="bar__step" id="bar-step" aria-live="polite">1 / 5</p>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Прогресс урока" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div class="progress__fill" id="progress-fill"></div></div>
+
+      <article class="card phrase-card" id="phrase-card">
+        <div class="phrase-card__head">
+          <span class="chip" id="phrase-chip">Фраза 1</span>
+          <span class="chip chip--us">🇺🇸 US English</span>
+        </div>
+        <p class="phrase" id="phrase" lang="en"></p>
+                <p class="ipa" id="ipa" lang="en"></p>
+        <p class="ru-read" id="ru-read"></p>
+        <p class="translation" id="translation"></p>
+        <p class="phrase__help">Нажмите на слово, чтобы услышать его отдельно</p>
+      </article>
+
+      <div class="controls">
+        <button class="btn btn--soft listen" type="button" id="btn-listen">
+          <svg class="i listen__ico"><use href="#i-play"/></svg>
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span>Слушать</span>
+        </button>
+        <button class="btn btn--soft listen" type="button" id="btn-slow">
+          <svg class="i listen__ico"><use href="#i-slow"/></svg>
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span>Медленно</span>
+        </button>
+        <button class="btn record" type="button" id="btn-rec">
+          <span class="record__pulse" aria-hidden="true"></span>
+          <svg class="i" id="rec-ico"><use href="#i-mic"/></svg>
+          <span id="rec-label">Повторить за голосом</span>
+          <span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="record__time" id="rec-time" hidden>0:00</span>
+        </button>
+      </div>
+      <p class="voice-line" id="voice-line"></p>
+
+      <div class="tip">
+        <svg class="i"><use href="#i-bulb"/></svg>
+        <div><b>Как сказать</b><p id="tip"></p></div>
+      </div>
+
+      <!-- Разбор попытки: появляется после записи -->
+      <div class="card feedback" id="feedback" hidden aria-live="polite"></div>
+    </div>
+
+    <div class="lesson__foot">
+      <button class="btn btn--soft btn--block" type="button" id="btn-next">Дальше<svg class="i"><use href="#i-arrow"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ===================== ЭКРАН ЗАВЕРШЕНИЯ ===================== -->
+  <section class="screen done" id="done" hidden aria-labelledby="done-title">
+    <div class="done__art" aria-hidden="true">
+      <svg viewBox="0 0 168 150">
+        <path class="steam" d="M66 50c-8-10 8-16 0-28" fill="none" stroke="#CFC6B8" stroke-width="5" stroke-linecap="round"/>
+        <path class="steam" d="M86 50c-8-10 8-16 0-28" fill="none" stroke="#CFC6B8" stroke-width="5" stroke-linecap="round"/>
+        <path class="steam" d="M106 50c-8-10 8-16 0-28" fill="none" stroke="#CFC6B8" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="86" cy="134" rx="62" ry="10" fill="#EDE5D8"/>
+        <path d="M38 62h96v28c0 24-19 40-42 40h-12c-23 0-42-16-42-40V62z" fill="#2F7A5F"/>
+        <path d="M134 72h8a14 14 0 0 1 0 28h-10" fill="none" stroke="#2F7A5F" stroke-width="9"/>
+        <path d="M38 62h96v8H38z" fill="#276A52"/>
+        <path d="M70 96c4 5 11 8 16 8s12-3 16-8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="70" cy="84" r="4.5" fill="#fff"/><circle cx="102" cy="84" r="4.5" fill="#fff"/>
+        <path class="leaf" d="M20 40c0-10 7-16 17-17-1 10-7 17-17 17z" fill="#9CC5AE"/>
+        <path class="leaf" d="M150 30c0-9 6-14 14-15-1 9-6 15-14 15z" fill="#E3B04B"/>
+        <path class="leaf" d="M140 120c0-8 5-13 12-14-1 8-5 14-12 14z" fill="#9CC5AE"/>
+      </svg>
+    </div>
+    <h1 id="done-title">Отличная работа!</h1>
+    <p class="done__msg" id="done-msg"></p>
+
+    <div class="stats">
+      <div class="card stat"><b id="st-phrases">5</b><span id="st-phrases-l">фраз</span></div>
+      <div class="card stat"><b id="st-score">0%</b><span>средняя оценка</span></div>
+      <div class="card stat"><b id="st-time">1</b><span id="st-time-l">минут</span></div>
+    </div>
+    <div class="card results"><ul id="results"></ul></div>
+
+    <div class="done__actions">
+      <button class="btn btn--primary btn--block" type="button" id="btn-next-lesson">Следующий урок<svg class="i"><use href="#i-arrow"/></svg></button>
+      <button class="btn btn--soft btn--block" type="button" id="btn-again"><svg class="i"><use href="#i-redo"/></svg>Пройти ещё раз</button>
+      <button class="btn btn--ghost btn--block" type="button" id="btn-send"><svg class="i"><use href="#i-send"/></svg><span id="send-label">Отправить результат в чат</span></button>
+      <pre class="json" id="json" hidden></pre>
+      <button class="btn btn--ghost btn--block" type="button" data-home>На главную</button>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== НАСТРОЙКИ ===================== -->
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="set-title" hidden>
+  <div class="sheet__grip"></div>
+  <h2 id="set-title">Настройки</h2>
+  <div class="field">
+    <label for="voice">Голос диктора</label>
+    <select id="voice"></select>
+    <small id="voice-note">Американские голоса стоят первыми.</small>
+  </div>
+  <div class="field">
+    <span class="lbl" id="speed-lbl">Скорость</span>
+    <div class="seg" role="group" aria-labelledby="speed-lbl" id="speed">
+      <button type="button" data-rate="0.7">Медленно</button>
+      <button type="button" data-rate="0.85">Спокойно</button>
+      <button type="button" data-rate="1">Как в жизни</button>
+    </div>
+  </div>
+  <div class="field">
+    <button class="switch" type="button" role="switch" id="ru-switch" aria-checked="true">
+      <span>Подсказка русскими буквами<small>Примерное звучание: «хау мач изит»</small></span>
+      <span class="switch__ui" aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="field">
+    <button class="btn btn--soft btn--block" type="button" id="btn-test-voice"><svg class="i"><use href="#i-play"/></svg>Проверить голос</button>
+  </div>
+  <div class="field">
+    <button class="btn btn--ghost btn--block danger" type="button" id="btn-reset">Сбросить прогресс</button>
+  </div>
+  <button class="btn btn--primary btn--block" type="button" id="btn-close-settings" style="margin-top:8px">Готово</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Anime.js v4 — все анимации интерфейса. Если не загрузится, приложение работает без анимаций. -->
+<script src="https://cdn.jsdelivr.net/npm/animejs@4.5.0/dist/bundles/anime.umd.min.js"></script>
+
+<script>
+{
+'use strict';
+
+/* =========================================================
+   1. ДАННЫЕ УРОКОВ
+   Каждая фраза: текст, американская транскрипция, примерное звучание
+   русскими буквами, перевод и простая подсказка без лингвистической зауми.
+   ========================================================= */
+const LESSONS = [
+  {
+    id: 'cafe', title: 'В кафе', level: 'A1', icon: 'i-cup', minutes: 6,
+    phrases: [
+      { en: 'Could I get a coffee, please?', ipa: '/kʊd aɪ ɡɛt ə ˈkɑfi pliz/', ru: 'кудай гет э кáфи, плиз',
+        tr: 'Можно мне кофе, пожалуйста?',
+        tip: '«Could I» сливается в одно слово — «кудай». Американцы говорят «кáфи» с открытым «а», а не «кофи». В конце голос чуть поднимается — так просьба звучит вежливо.' },
+      { en: 'How much is it?', ipa: '/haʊ mʌtʃ ɪz ɪt/', ru: 'хау мач изит',
+        tr: 'Сколько это стоит?',
+        tip: '«is it» произносится слитно — «изит». Главное слово — «much», выделите его голосом. В конце интонация идёт вниз: это вопрос со словом «how».' },
+      { en: 'Can I pay by card?', ipa: '/kən aɪ peɪ baɪ kɑrd/', ru: 'кэн ай пэй бай кард',
+        tr: 'Можно оплатить картой?',
+        tip: '«Can» звучит коротко и безударно, почти «кн». В «card» звук «р» американский: кончик языка загибается назад и не стучит.' },
+      { en: "I'll have the same, please.", ipa: '/aɪl hæv ðə seɪm pliz/', ru: 'айл хэв зэ сэйм, плиз',
+        tr: 'Мне то же самое, пожалуйста.',
+        tip: 'В «the» кончик языка мягко касается верхних зубов — получается звук между «д» и «з». «I’ll» — это одно короткое «айл».' },
+      { en: 'Thank you, have a nice day!', ipa: '/θæŋk ju hæv ə naɪs deɪ/', ru: 'сэнкью, хэвэ найс дэй',
+        tr: 'Спасибо, хорошего дня!',
+        tip: 'В «thank» язык между зубами и лёгкий выдох — не «с» и не «ф». «have a» сливается в «хэвэ». Улыбнитесь на «nice day» — интонация сама станет дружелюбной.' },
+    ],
+  },
+  {
+    id: 'talk', title: 'Знакомство', level: 'A1', icon: 'i-chat', minutes: 6,
+    phrases: [
+      { en: 'Nice to meet you.', ipa: '/naɪs tə mit ju/', ru: 'найс тэ мичу',
+        tr: 'Приятно познакомиться.',
+        tip: '«to» здесь короткое «тэ». А «meet you» в живой речи сливается в «мичу» — так говорят почти все американцы.' },
+      { en: 'What do you do?', ipa: '/wʌt də jə du/', ru: 'уáдаюду',
+        tr: 'Кем вы работаете?',
+        tip: 'Звучит почти как одно слово: «уадаюду». Сильное только последнее «do» — на нём голос опускается.' },
+      { en: 'Where are you from?', ipa: '/wɛr ər ju frʌm/', ru: 'уэр ар ю фрам',
+        tr: 'Откуда вы?',
+        tip: '«where are» звучит мягко, с американским «р». Ударение — на «from», на нём интонация идёт вниз.' },
+      { en: "It's a beautiful day, isn't it?", ipa: '/ɪts ə ˈbjuɾəfəl deɪ ˈɪzənt ɪt/', ru: 'итсэ бьюдифл дэй, изнт ит',
+        tr: 'Прекрасный день, правда?',
+        tip: 'В «beautiful» буква «t» между гласными звучит как быстрое «д»: «бьюдифл». Хвостик «isn’t it» говорите вниз — вы ждёте согласия, а не спрашиваете.' },
+      { en: "I'm learning English.", ipa: '/aɪm ˈlɝnɪŋ ˈɪŋɡlɪʃ/', ru: 'айм лёрнин инглиш',
+        tr: 'Я учу английский.',
+        tip: 'В «learning» тянется американское «ёр» с загнутым языком. «-ing» на конце — в нос, без чёткого «г».' },
+    ],
+  },
+  {
+    id: 'trip', title: 'В поездке', level: 'A2', icon: 'i-map', minutes: 7,
+    phrases: [
+      { en: 'Excuse me, where is the station?', ipa: '/ɪkˈskjuz mi wɛr ɪz ðə ˈsteɪʃən/', ru: 'икскьюз ми, уэриз зэ стэйшн',
+        tr: 'Извините, где станция?',
+        tip: 'Ударение в «excuse» — на «кью». «where is» сливается в «уэриз». «station» — «стэйшн», без звука «о» в конце.' },
+      { en: 'Could you say that again?', ipa: '/kʊdʒu seɪ ðæt əˈɡɛn/', ru: 'куджу сэй зэт эгéн',
+        tr: 'Не могли бы вы повторить?',
+        tip: '«Could you» превращается в «куджу» — это нормально и звучит естественно. «again» американцы чаще говорят «эгéн».' },
+      { en: "I'd like a ticket to Boston.", ipa: '/aɪd laɪk ə ˈtɪkɪt tə ˈbɔstən/', ru: 'айд лайкэ тикит тэ бóстн',
+        tr: 'Мне билет до Бостона.',
+        tip: '«I’d like a» — «айд лайкэ», плавно и без пауз. Это самый вежливый способ что-то попросить.' },
+      { en: 'How long does it take?', ipa: '/haʊ lɔŋ dəz ɪt teɪk/', ru: 'хау лонг дазит тэйк',
+        tr: 'Сколько времени это займёт?',
+        tip: '«does it» сливается в «дазит». Выделите голосом «long» — это главное слово вопроса.' },
+      { en: 'Thanks, I really appreciate it.', ipa: '/θæŋks aɪ ˈriəli əˈpriʃiˌeɪɾ ɪt/', ru: 'сэнкс, ай рили эпришиэйдит',
+        tr: 'Спасибо, я очень вам благодарен.',
+        tip: '«appreciate it» звучит как «эпришиэйдит»: «t» между гласными снова становится мягким «д». Говорите тепло, не торопясь.' },
+    ],
+  },
+];
+
+/* =========================================================
+   2. ОБЩИЕ ПОМОЩНИКИ
+   ========================================================= */
+const $ = (s, c = document) => c.querySelector(s);
+const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+const A = window.anime && window.anime.animate ? window.anime : null;   // Anime.js, если загрузился
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = !!A && !reduced;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Анимация, которая без Anime.js просто сразу ставит конечное состояние
+function animate(t, p) {
+  if (motion) return A.animate(t, p);
+  if (p.onComplete) setTimeout(p.onComplete, 0);
+  return { pause() {}, revert() {}, cancel() {} };
+}
+
+let toastTimer;
+function toast(msg, ms = 2600) {
+  const t = $('#toast');
+  t.textContent = msg;
+  clearTimeout(toastTimer);
+  animate(t, { opacity: [0, 1], translateY: [8, 0], translateX: ['-50%', '-50%'], duration: 260, ease: 'outCubic' });
+  if (!motion) t.style.opacity = 1;
+  toastTimer = setTimeout(() => {
+    animate(t, { opacity: 0, duration: 200, ease: 'inQuad' });
+    if (!motion) t.style.opacity = 0;
+  }, ms);
+}
+
+/* =========================================================
+   3. TELEGRAM MINI APP
+   Вне Telegram объект WebApp тоже есть, но initData пустой —
+   поэтому всё проверяем через inTG и isVersionAtLeast.
+   ========================================================= */
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+const inTG = !!(tg && tg.initData);
+const tgAtLeast = v => !!(tg && tg.isVersionAtLeast && tg.isVersionAtLeast(v));
+
+const haptic = {
+  tap() { try { inTG && tgAtLeast('6.1') && tg.HapticFeedback.impactOccurred('light'); } catch (e) {} },
+  ok() { try { inTG && tgAtLeast('6.1') && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {} },
+  warn() { try { inTG && tgAtLeast('6.1') && tg.HapticFeedback.notificationOccurred('warning'); } catch (e) {} },
+};
+
+if (inTG) {
+  try {
+    tg.ready();
+    tg.expand();
+    if (tgAtLeast('6.1')) { tg.setBackgroundColor('#FAF7F2'); tg.setHeaderColor(tgAtLeast('6.9') ? '#FAF7F2' : 'bg_color'); }
+    if (tgAtLeast('7.10')) tg.setBottomBarColor('#FAF7F2');
+    if (tgAtLeast('7.7')) tg.disableVerticalSwipes();   // чтобы прокрутка не сворачивала приложение
+    if (tgAtLeast('6.1')) tg.BackButton.onClick(() => goBack());
+  } catch (e) { /* старый клиент Telegram — работаем как в браузере */ }
+}
+// В Telegram «назад» — системная кнопка в шапке, свою прячем
+const useTgBack = inTG && tgAtLeast('6.1');
+if (useTgBack) $('#bar').classList.add('no-back');
+
+const tgUser = inTG && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+
+/* =========================================================
+   4. ПРОГРЕСС И НАСТРОЙКИ (localStorage + облако Telegram)
+   ========================================================= */
+const KEY = 'teatime.v1';
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const blank = () => ({ best: {}, done: {}, day: today(), dayCount: 0, streak: 0, lastDay: null, rate: 0.85, voice: '', ru: true });
+let S = blank();
+try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+if (S.day !== today()) { S.day = today(); S.dayCount = 0; }
+
+function save() {
+  const json = JSON.stringify(S);
+  try { localStorage.setItem(KEY, json); } catch (e) {}
+  // Копия в облако Telegram: прогресс переживёт смену телефона
+  try { if (inTG && tgAtLeast('6.9')) tg.CloudStorage.setItem(KEY, json); } catch (e) {}
+}
+// Если локально пусто, а в облаке есть прогресс — подтягиваем его
+try {
+  if (inTG && tgAtLeast('6.9') && !localStorage.getItem(KEY)) {
+    tg.CloudStorage.getItem(KEY, (err, val) => {
+      if (!err && val) { try { S = Object.assign(blank(), JSON.parse(val)); renderHome(); applyPrefs(); } catch (e) {} }
+    });
+  }
+} catch (e) {}
+
+function countPhraseToday() {
+  const t = today();
+  if (S.day !== t) { S.day = t; S.dayCount = 0; }
+  S.dayCount += 1;
+  if (S.lastDay !== t) {
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    const yKey = `${y.getFullYear()}-${y.getMonth() + 1}-${y.getDate()}`;
+    S.streak = S.lastDay === yKey ? S.streak + 1 : 1;
+    S.lastDay = t;
+  }
+  save();
+}
+
+/* =========================================================
+   5. ГОЛОС: Web Speech API (speechSynthesis)
+   Американские голоса — первыми. Если голосов нет (бывает во
+   встроенном браузере Android), показываем «визуальную озвучку».
+   ========================================================= */
+const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+let voices = [];
+let voice = null;
+let voiceChecked = false;
+const hasVoice = () => !!(synth && voices.length);   // объявлено до первого вызова loadVoices
+const PREFERRED = ['samantha', 'google us english', 'aria', 'jenny', 'guy', 'alex', 'allison', 'ava', 'nicky', 'zira', 'david'];
+
+function rankVoice(v) {
+  let r = 0;
+  if (/en[-_]us/i.test(v.lang)) r += 100;
+  else if (/^en/i.test(v.lang)) r += 10;
+  const n = v.name.toLowerCase();
+  const i = PREFERRED.findIndex(p => n.includes(p));
+  if (i >= 0) r += 50 - i;
+  if (/enhanced|premium|natural|neural/i.test(v.name)) r += 20;
+  if (v.localService) r += 2;
+  return r;
+}
+function loadVoices() {
+  if (!synth) return;
+  const all = synth.getVoices();
+  voices = all.filter(v => /^en/i.test(v.lang)).sort((a, b) => rankVoice(b) - rankVoice(a));
+  voice = voices.find(v => v.name === S.voice) || voices[0] || null;
+  renderVoiceSelect();
+  renderVoiceLine();
+}
+if (synth) {
+  loadVoices();
+  if ('onvoiceschanged' in synth) synth.addEventListener('voiceschanged', loadVoices);
+}
+// Через 2 секунды решаем окончательно: есть голос или нет
+setTimeout(() => { voiceChecked = true; renderVoiceLine(); }, 2000);
+
+
+function renderVoiceLine() {
+  const el = $('#voice-line');
+  if (!el) return;
+  if (hasVoice()) {
+    el.innerHTML = `Голос: <b>${esc(voice.name.replace(/\s*\(.*\)$/, ''))}</b> · ${esc(voice.lang)} · <button type="button" data-open-settings>сменить</button>`;
+  } else if (voiceChecked) {
+    el.innerHTML = 'Голоса здесь нет — подсветка покажет ритм. <button type="button" data-open-settings>Почему?</button>';
+  } else {
+    el.textContent = 'Подключаем голос…';
+  }
+}
+
+let speakToken = 0;
+let wordTimer = null;
+function stopSpeaking() {
+  speakToken++;
+  clearInterval(wordTimer);
+  try { synth && synth.cancel(); } catch (e) {}
+  $$('.word.is-on').forEach(w => w.classList.remove('is-on'));
+  $$('.listen.is-playing').forEach(b => b.classList.remove('is-playing'));
+  stopWave();
+}
+
+/* Подсветка слов: настоящие события boundary, а если их нет —
+   равномерный «бегунок» по длине слов. Вызывается синхронно из клика,
+   иначе iOS не разрешит говорить. */
+function speak(text, { rate = S.rate, words = [], button = null, onEnd = null } = {}) {
+  stopSpeaking();
+  const token = speakToken;
+  if (button) { button.classList.add('is-playing'); startWave(button); }
+
+  const finish = () => {
+    if (token !== speakToken) return;
+    clearInterval(wordTimer);
+    words.forEach(w => w.classList.remove('is-on'));
+    if (button) { button.classList.remove('is-playing'); stopWave(); }
+    onEnd && onEnd();
+  };
+
+  // Карта «позиция символа → слово» для boundary
+  const starts = [];
+  let pos = 0;
+  words.forEach(w => { const t = w.dataset.w; const i = text.indexOf(t, pos); starts.push(i < 0 ? pos : i); pos = (i < 0 ? pos : i) + t.length; });
+  const light = i => { words.forEach((w, k) => w.classList.toggle('is-on', k === i)); if (words[i]) pulse(words[i]); };
+
+  let gotBoundary = false;
+  const runTimer = () => {
+    // примерная длительность слова: по буквам, с учётом скорости
+    let i = 0;
+    const per = words.map(w => (90 + w.dataset.w.length * 62) / rate);
+    light(0);
+    let acc = 0, t0 = performance.now();
+    clearInterval(wordTimer);
+    wordTimer = setInterval(() => {
+      if (token !== speakToken) return clearInterval(wordTimer);
+      const el = performance.now() - t0;
+      while (i < per.length && el > acc + per[i]) { acc += per[i]; i++; }
+      if (i >= per.length) { clearInterval(wordTimer); if (!hasVoice()) finish(); return; }
+      if (!gotBoundary) light(i);
+    }, 40);
+  };
+
+  if (!hasVoice()) { if (words.length) runTimer(); else setTimeout(finish, 600); return; }
+
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = voice ? voice.lang : 'en-US';
+  if (voice) u.voice = voice;
+  u.rate = rate;
+  u.pitch = 1;
+  u.onstart = () => { if (words.length) setTimeout(() => { if (!gotBoundary && token === speakToken) runTimer(); }, 250); };
+  u.onboundary = e => {
+    if (token !== speakToken || e.name && e.name !== 'word') return;
+    gotBoundary = true;
+    clearInterval(wordTimer);
+    let idx = 0;
+    starts.forEach((s, k) => { if (e.charIndex >= s) idx = k; });
+    light(idx);
+  };
+  u.onend = finish;
+  u.onerror = finish;
+  try { synth.speak(u); } catch (e) { finish(); }
+  // Страховка: если движок молчит и не шлёт onend (бывает на Android) — закрываем через 12 с
+  setTimeout(() => { if (token === speakToken && button && button.classList.contains('is-playing')) finish(); }, 12000);
+}
+
+/* Мягкие анимации волны и слов */
+let waveAnim = null;
+function startWave(btn) {
+  if (!motion) return;
+  waveAnim = A.animate($$('.wave i', btn), { height: [6, 22, 8], duration: 520, delay: A.stagger(80), loop: true, alternate: true, ease: 'inOutSine' });
+}
+function stopWave() { if (waveAnim) { waveAnim.revert(); waveAnim = null; } }
+function pulse(el) { if (motion) A.animate(el, { scale: [1, 1.08, 1], duration: 360, ease: 'outCubic' }); }
+
+/* =========================================================
+   6. ЗАПИСЬ И ПРОВЕРКА ПРОИЗНОШЕНИЯ
+   Режим 'sr'   — распознавание речи (Chrome, Edge, Safari): слова сравниваются автоматически.
+   Режим 'rec'  — только запись (Telegram на iPhone и др.): слушаете себя и образец, оцениваете сами.
+   Режим 'self' — микрофона нет или доступ запрещён: проговариваете вслух по чек-листу.
+   ========================================================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+let mode = SR ? 'sr' : canRecord ? 'rec' : 'self';
+
+const REC = { active: false, recog: null, media: null, stream: null, chunks: [], url: null, timer: null, t0: 0, ctx: null, raf: 0, pulseAnim: null, finalAlts: null, interim: '' };
+
+function setRecUI(on) {
+  const b = $('#btn-rec');
+  b.classList.toggle('is-rec', on);
+  $('#rec-ico use').setAttribute('href', on ? '#i-stop' : '#i-mic');
+  $('#rec-label').textContent = on ? (mode === 'sr' ? 'Слушаю…' : 'Запись…') : recIdleLabel();
+  b.setAttribute('aria-label', on ? 'Остановить запись' : recIdleLabel());
+  $('#rec-time').hidden = !on;
+  if (on) {
+    REC.t0 = performance.now();
+    $('#rec-time').textContent = '0:00';
+    REC.timer = setInterval(() => {
+      const s = Math.floor((performance.now() - REC.t0) / 1000);
+      $('#rec-time').textContent = `0:${String(s).padStart(2, '0')}`;
+      if (s >= 10) stopRecording();               // фраза короткая — 10 секунд с запасом
+    }, 250);
+    if (motion) REC.pulseAnim = A.animate('.record__pulse', { scale: [1, 2.2], opacity: [.35, 0], duration: 1300, loop: true, ease: 'outSine' });
+  } else {
+    clearInterval(REC.timer);
+    if (REC.pulseAnim) { REC.pulseAnim.revert(); REC.pulseAnim = null; }
+    $$('.levels i').forEach(i => { i.style.height = '4px'; });
+  }
+}
+function recIdleLabel() {
+  return mode === 'self' ? 'Проверить себя' : 'Повторить за голосом';
+}
+
+async function toggleRecording() {
+  if (REC.active) return stopRecording();
+  stopSpeaking();
+  haptic.tap();
+  if (mode === 'self') return showSelfCheck(null);
+  if (mode === 'sr') return startSR();
+  return startMediaRecorder();
+}
+
+function startSR() {
+  const r = new SR();
+  r.lang = 'en-US';
+  r.interimResults = true;
+  r.maxAlternatives = 3;
+  r.continuous = false;
+  REC.recog = r; REC.finalAlts = null; REC.interim = ''; REC.error = null;
+  r.onresult = e => {
+    const res = e.results[e.results.length - 1];
+    if (res.isFinal) {
+      const alts = [];
+      for (let i = 0; i < res.length; i++) alts.push(res[i].transcript);
+      REC.finalAlts = alts;
+    } else {
+      REC.interim = res[0].transcript;
+      liveTranscript(REC.interim);
+    }
+  };
+  r.onerror = e => { REC.error = e.error; };
+  r.onend = () => {
+    const wasActive = REC.active;   // true — распознавание закончилось само, false — пользователь нажал «стоп»
+    REC.active = false;
+    cancelAnimationFrame(REC.raf);
+    setRecUI(false);
+    const err = REC.error; REC.error = null;
+    if (REC.finalAlts) return gradeSR(REC.finalAlts);
+    if (REC.interim) return gradeSR([REC.interim]);
+    if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture' || err === 'network') {
+      // Распознавание недоступно здесь — переходим на запись или на самопроверку
+      mode = canRecord && err !== 'audio-capture' ? 'rec' : 'self';
+      $('#rec-label').textContent = recIdleLabel();
+      toast(mode === 'rec' ? 'Автопроверка здесь недоступна — включили запись: послушаете себя и сравните' : 'Микрофон недоступен — включили самопроверку', 3600);
+      if (mode === 'self') showSelfCheck(null);
+      return;
+    }
+    if (wasActive || err === 'no-speech') return showNoSpeech();
+    $('#feedback').hidden = true;  // остановили, ничего не сказав
+  };
+  try {
+    r.start();
+    REC.active = true;
+    setRecUI(true);
+    fakeLevels();
+  } catch (e) {
+    mode = canRecord ? 'rec' : 'self';
+    $('#rec-label').textContent = recIdleLabel();
+    toast('Не удалось включить распознавание — попробуйте ещё раз');
+  }
+}
+
+// Для режима распознавания реального уровня звука нет — рисуем спокойные «живые» столбики
+function fakeLevels() {
+  const bars = $$('.levels i');
+  const tick = () => {
+    if (!REC.active) return;
+    bars.forEach((b, i) => { b.style.height = (6 + Math.abs(Math.sin(performance.now() / 180 + i)) * 16) + 'px'; });
+    REC.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+async function startMediaRecorder() {
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  } catch (e) {
+    mode = 'self';
+    $('#rec-label').textContent = recIdleLabel();
+    toast('Доступ к микрофону не выдан — включили самопроверку');
+    return showSelfCheck(null);
+  }
+  REC.stream = stream; REC.chunks = [];
+  let mr;
+  try { mr = new MediaRecorder(stream); } catch (e) { stream.getTracks().forEach(t => t.stop()); mode = 'self'; return showSelfCheck(null); }
+  REC.media = mr;
+  mr.ondataavailable = e => { if (e.data && e.data.size) REC.chunks.push(e.data); };
+  mr.onstop = () => {
+    stream.getTracks().forEach(t => t.stop());
+    cancelAnimationFrame(REC.raf);
+    try { REC.ctx && REC.ctx.close(); } catch (e) {}
+    if (REC.url) URL.revokeObjectURL(REC.url);
+    const blob = new Blob(REC.chunks, { type: mr.mimeType || 'audio/mp4' });
+    REC.url = blob.size ? URL.createObjectURL(blob) : null;
+    showSelfCheck(REC.url);
+  };
+  mr.start();
+  REC.active = true;
+  setRecUI(true);
+  // Настоящий уровень громкости с микрофона
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    REC.ctx = new Ctx();
+    const src = REC.ctx.createMediaStreamSource(stream);
+    const an = REC.ctx.createAnalyser();
+    an.fftSize = 256;
+    src.connect(an);
+    const data = new Uint8Array(an.frequencyBinCount);
+    const bars = $$('.levels i');
+    const tick = () => {
+      if (!REC.active) return;
+      an.getByteFrequencyData(data);
+      bars.forEach((b, i) => { const v = data[4 + i * 6] / 255; b.style.height = (4 + v * 20) + 'px'; });
+      REC.raf = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) { fakeLevels(); }
+}
+
+function stopRecording() {
+  if (!REC.active) return;
+  REC.active = false;
+  cancelAnimationFrame(REC.raf);
+  setRecUI(false);
+  if (REC.recog) { try { REC.recog.stop(); } catch (e) {} }
+  if (REC.media && REC.media.state !== 'inactive') { try { REC.media.stop(); } catch (e) {} }
+}
+
+/* ---- Сравнение сказанного с образцом ---- */
+const CONTR = { "i'll": 'i will', "it's": 'it is', "i'm": 'i am', "i'd": 'i would', "isn't": 'is not', "what's": 'what is', "don't": 'do not', "can't": 'can not', "you're": 'you are', "that's": 'that is', 'cannot': 'can not', 'thanks': 'thanks', 'ok': 'okay' };
+const norm = w => w.toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z']/g, '');
+function tokens(text) {
+  return text.split(/\s+/).map(norm).filter(Boolean).flatMap(w => (CONTR[w] || w).split(' '));
+}
+function lev(a, b) {   // расстояние Левенштейна — прощаем мелкие различия распознавания
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+const same = (a, b) => a === b || (a.length >= 5 && lev(a, b) <= 1);
+// Наибольшая общая подпоследовательность: какие слова образца прозвучали по порядку
+function align(target, heard) {
+  const n = target.length, m = heard.length;
+  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i][j] = same(target[i], heard[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const hit = new Array(n).fill(false);
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (same(target[i], heard[j])) { hit[i] = true; i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  return hit;
+}
+function grade(phrase, heardText) {
+  const words = phrase.en.split(/\s+/);
+  const perWord = words.map(w => tokens(w));
+  const target = perWord.flat();
+  const hit = align(target, tokens(heardText));
+  let k = 0;
+  const marks = perWord.map(t => { const ok = t.every((_, q) => hit[k + q]); k += t.length; return ok; });
+  const score = Math.round(hit.filter(Boolean).length / Math.max(1, target.length) * 100);
+  return { score, marks, words };
+}
+
+/* =========================================================
+   7. СОСТОЯНИЕ УРОКА И ОТРИСОВКА
+   ========================================================= */
+const L = { lesson: 0, step: 0, scores: [], started: 0, attempted: false };
+const cur = () => LESSONS[L.lesson].phrases[L.step];
+
+function renderHome() {
+  const h = new Date().getHours();
+  const part = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
+  $('#hello-title').textContent = tgUser && tgUser.first_name ? `${part}, ${tgUser.first_name}!` : `${part}!`;
+
+  const goal = 5;
+  const n = S.day === today() ? S.dayCount : 0;
+  $('#goal-num').textContent = `${Math.min(n, 99)}/${goal}`;
+  const C = 226.2;
+  const off = C * (1 - Math.min(1, n / goal));
+  const bar = $('#goal-bar');
+  if (motion) A.animate(bar, { strokeDashoffset: [C, off], duration: 1100, ease: 'outCubic' }); else bar.setAttribute('stroke-dashoffset', off);
+  $('#hello-sub').textContent = n >= goal ? 'Цель на сегодня выполнена. Можно позаниматься ещё — или спокойно отдыхать.' : '5–10 минут в день — и фразы сами начнут звучать.';
+  $('#streak-txt').innerHTML = S.streak > 0 && (S.lastDay === today() || isYesterday(S.lastDay))
+    ? `Занимаетесь <b>${S.streak} ${plural(S.streak, 'день', 'дня', 'дней')}</b> подряд. Так держать!`
+    : 'Начните сегодня — первая чашка всегда самая приятная.';
+
+  const next = nextLessonIdx();
+  $('#lessons').innerHTML = LESSONS.map((l, i) => {
+    const best = S.best[l.id];
+    const badge = best != null ? `<span class="badge badge--done">${best}%</span>` : i === next ? '<span class="badge badge--next">Дальше</span>' : '<span class="badge">Новый</span>';
+    return `<button class="card lesson-card" type="button" data-lesson="${i}">
+      <span class="lesson-card__ico"><svg class="i"><use href="#${l.icon}"/></svg></span>
+      <span><h3>${esc(l.title)}</h3><p>${l.phrases.length} фраз · ~${l.minutes} минут · ${l.level}</p></span>
+      ${badge}</button>`;
+  }).join('');
+  $('#home-cta').textContent = S.best[LESSONS[next].id] != null ? `Повторить: ${LESSONS[next].title}` : `Начать: ${LESSONS[next].title}`;
+  $('#home-cta').dataset.lesson = next;
+}
+const isYesterday = d => { const y = new Date(); y.setDate(y.getDate() - 1); return d === `${y.getFullYear()}-${y.getMonth() + 1}-${y.getDate()}`; };
+const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? b : c; };
+const nextLessonIdx = () => { const i = LESSONS.findIndex(l => S.best[l.id] == null); return i < 0 ? 0 : i; };
+
+function renderPhrase() {
+  const l = LESSONS[L.lesson], p = cur();
+  $('#bar-title').textContent = l.title;
+  $('#bar-topic').textContent = `Уровень ${l.level} · бытовые фразы`;
+  $('#bar-step').textContent = `${L.step + 1} / ${l.phrases.length}`;
+  $('#phrase-chip').textContent = `Фраза ${L.step + 1}`;
+  // Каждое слово — отдельная кнопка: нажали — услышали слово
+  $('#phrase').innerHTML = p.en.split(' ').map((w, i) => `<span class="word" role="button" tabindex="0" data-i="${i}" data-w="${esc(w)}">${esc(w)}</span>`).join(' ');
+  $('#ipa').textContent = p.ipa;
+  $('#ru-read').innerHTML = `Звучит примерно как: <b>${esc(p.ru)}</b>`;
+  $('#translation').textContent = p.tr;
+  $('#tip').textContent = p.tip;
+  $('#feedback').hidden = true;
+  $('#feedback').innerHTML = '';
+  L.attempted = false;
+  setNextButton();
+  updateProgress();
+  $('#rec-label').textContent = recIdleLabel();
+}
+
+function updateProgress() {
+  const total = LESSONS[L.lesson].phrases.length;
+  const v = (L.step + (L.attempted ? 1 : 0)) / total;
+  $('#progress').setAttribute('aria-valuenow', Math.round(v * 100));
+  animate('#progress-fill', { scaleX: v, duration: 600, ease: 'outCubic' });
+  if (!motion) $('#progress-fill').style.transform = `scaleX(${v})`;
+}
+
+function setNextButton() {
+  const b = $('#btn-next');
+  const last = L.step === LESSONS[L.lesson].phrases.length - 1;
+  b.className = 'btn btn--block ' + (L.attempted ? 'btn--primary' : 'btn--soft');
+  b.innerHTML = (last ? 'Завершить урок' : L.attempted ? 'Дальше' : 'Пропустить') + '<svg class="i"><use href="#i-arrow"/></svg>';
+}
+
+function liveTranscript(text) {
+  const fb = $('#feedback');
+  fb.hidden = false;
+  fb.innerHTML = `<p class="fb-sub">Слышу:</p><p class="fb-title" lang="en">${esc(text)}…</p>`;
+}
+
+function scoreRing(score) {
+  const C = 2 * Math.PI * 27;
+  const cls = score >= 80 ? '' : score >= 50 ? 'mid' : 'low';
+  return `<div class="score ${cls}"><svg viewBox="0 0 64 64"><circle class="track" cx="32" cy="32" r="27"/><circle class="bar" cx="32" cy="32" r="27" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}"/></svg><b>0</b></div>`;
+}
+function animateRing(score) {
+  const C = 2 * Math.PI * 27;
+  const bar = $('#feedback .score .bar');
+  const num = $('#feedback .score b');
+  const off = C * (1 - score / 100);
+  if (motion) {
+    A.animate(bar, { strokeDashoffset: [C, off], duration: 900, ease: 'outCubic' });
+    const o = { v: 0 };
+    A.animate(o, { v: score, duration: 900, ease: 'outCubic', onUpdate: () => { num.textContent = Math.round(o.v); } });
+  } else { bar.setAttribute('stroke-dashoffset', off); num.textContent = score; }
+}
+
+function praise(score) {
+  if (score >= 90) return ['Отлично! Звучит естественно', 'Можно идти дальше — или повторить ещё раз для закрепления.'];
+  if (score >= 70) return ['Очень хорошо', 'Пара слов прозвучала неточно — они отмечены ниже.'];
+  if (score >= 40) return ['Хорошее начало', 'Послушайте медленно и повторите ещё раз, вслед за голосом.'];
+  return ['Давайте ещё разок', 'Включите «Медленно», повторите по кусочкам, потом целиком.'];
+}
+
+function gradeSR(alts) {
+  const p = cur();
+  // Берём лучший из вариантов распознавания
+  let best = null;
+  alts.forEach(a => { const g = grade(p, a); if (!best || g.score > best.score) best = { ...g, heard: a }; });
+  commitScore(best.score);
+  const [t, s] = praise(best.score);
+  const fb = $('#feedback');
+  fb.hidden = false;
+  fb.innerHTML = `
+    <div class="fb-head">${scoreRing(best.score)}<div><p class="fb-title">${t}</p><p class="fb-sub">${s}</p></div></div>
+    <div class="fb-words" lang="en">${best.words.map((w, i) => `<span class="${best.marks[i] ? 'ok' : 'miss'}">${esc(w)}</span>`).join('')}</div>
+    <p class="fb-heard">Я расслышал: <q lang="en">${esc(best.heard)}</q></p>
+    <div class="fb-actions">
+      <button class="btn btn--soft" type="button" data-act="slow"><svg class="i"><use href="#i-slow"/></svg>Медленно</button>
+      <button class="btn btn--soft" type="button" data-act="retry"><svg class="i"><use href="#i-redo"/></svg>Ещё раз</button>
+    </div>`;
+  revealFeedback();
+  animateRing(best.score);
+  best.score >= 70 ? haptic.ok() : haptic.warn();
+}
+
+function showNoSpeech() {
+  const fb = $('#feedback');
+  fb.hidden = false;
+  fb.innerHTML = `<p class="fb-title">Не расслышал</p><p class="fb-sub">Говорите чуть громче и ближе к телефону. Нажмите кнопку записи и сразу начинайте фразу.</p>
+    <div class="fb-actions"><button class="btn btn--soft" type="button" data-act="listen"><svg class="i"><use href="#i-play"/></svg>Образец</button><button class="btn btn--soft" type="button" data-act="retry"><svg class="i"><use href="#i-redo"/></svg>Ещё раз</button></div>`;
+  revealFeedback();
+  haptic.warn();
+}
+
+// Самопроверка: с записью (послушать себя) или без микрофона вообще
+function showSelfCheck(url) {
+  const p = cur();
+  const fb = $('#feedback');
+  fb.hidden = false;
+  const head = url
+    ? `<p class="fb-title">Сравните на слух</p><p class="fb-sub">Послушайте себя, потом образец. Похоже по ритму и мелодии?</p>
+       <div class="fb-actions"><button class="btn btn--soft" type="button" data-act="mine"><svg class="i"><use href="#i-me"/></svg>Моя запись</button><button class="btn btn--soft" type="button" data-act="listen"><svg class="i"><use href="#i-play"/></svg>Образец</button></div>`
+    : `<p class="fb-title">Скажите фразу вслух 2–3 раза</p><p class="fb-sub">Сначала медленно, потом в обычном темпе. Проверьте себя:</p>
+       <ul class="checklist">${checklist(p).map(c => `<li>${esc(c)}</li>`).join('')}</ul>`;
+  fb.innerHTML = `${head}
+    <div class="self-rate" role="group" aria-label="Как получилось?">
+      <button class="btn btn--soft" type="button" data-rate-self="95"><span class="dot" style="background:var(--accent)"></span>Получилось легко</button>
+      <button class="btn btn--soft" type="button" data-rate-self="70"><span class="dot" style="background:var(--gold)"></span>Почти, есть трудные места</button>
+      <button class="btn btn--soft" type="button" data-rate-self="40"><span class="dot" style="background:var(--rec)"></span>Пока трудно — повторю ещё</button>
+    </div>`;
+  revealFeedback();
+}
+function checklist(p) {
+  // Короткий чек-лист из подсказки: первые две мысли + общий совет про интонацию
+  const parts = (p.tip.match(/[^.!?]+[.!?]+/g) || [p.tip]).map(s => s.trim()).filter(Boolean).slice(0, 2);
+  return [...parts, 'Не торопитесь: лучше медленно и слитно, чем быстро и по слогам.'];
+}
+
+function revealFeedback() {
+  const fb = $('#feedback');
+  animate(fb, { opacity: [0, 1], translateY: [12, 0], duration: 420, ease: 'outCubic' });
+  animate($$('.fb-words span, .self-rate .btn, .checklist li', fb), { opacity: [0, 1], translateY: [6, 0], duration: 360, delay: motion ? A.stagger(45, { start: 120 }) : 0, ease: 'outCubic' });
+  setTimeout(() => fb.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' }), 60);
+}
+
+function commitScore(score) {
+  const first = !L.attempted;
+  L.scores[L.step] = Math.max(L.scores[L.step] || 0, score);
+  L.attempted = true;
+  if (first) countPhraseToday();
+  setNextButton();
+  updateProgress();
+}
+
+/* =========================================================
+   8. ПЕРЕХОДЫ МЕЖДУ ЭКРАНАМИ (Anime.js)
+   ========================================================= */
+let current = $('#home');
+let busy = false;
+function go(id, dir = 1) {
+  const next = document.getElementById(id);
+  if (next === current || busy) return;
+  stopSpeaking(); stopRecording();
+  const prev = current;
+  current = next;
+  busy = true;
+  next.hidden = false;
+  window.scrollTo(0, 0);
+  if (useTgBack) { try { id === 'home' ? tg.BackButton.hide() : tg.BackButton.show(); } catch (e) {} }
+  const done = () => { prev.hidden = true; prev.style.opacity = ''; prev.style.transform = ''; busy = false; };
+  if (!motion) { done(); return; }
+  A.animate(prev, { opacity: [1, 0], translateX: [0, -28 * dir], duration: 200, ease: 'inQuad', onComplete: done });
+  A.animate(next, { opacity: [0, 1], translateX: [28 * dir, 0], duration: 420, delay: 80, ease: 'outCubic' });
+}
+function goBack() {
+  if (!$('#settings').hidden) return closeSettings();
+  go('home', -1); renderHome();
+}
+
+function startLesson(i) {
+  L.lesson = i; L.step = 0; L.scores = []; L.started = Date.now();
+  renderPhrase();
+  go('lesson', 1);
+  if (motion) A.animate('#phrase-card', { opacity: [0, 1], translateY: [16, 0], duration: 500, delay: 160, ease: 'outCubic' });
+}
+
+function nextPhrase() {
+  stopSpeaking(); stopRecording();
+  const total = LESSONS[L.lesson].phrases.length;
+  if (L.step >= total - 1) return finishLesson();
+  haptic.tap();
+  const card = $('#phrase-card');
+  const swap = () => {
+    L.step++;
+    renderPhrase();
+    animate(card, { opacity: [0, 1], translateX: [32, 0], duration: 380, ease: 'outCubic' });
+  };
+  if (motion) A.animate(card, { opacity: [1, 0], translateX: [0, -32], duration: 180, ease: 'inQuad', onComplete: swap });
+  else swap();
+  window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+}
+
+function finishLesson() {
+  const l = LESSONS[L.lesson];
+  const answered = L.scores.filter(s => s != null);
+  const avg = answered.length ? Math.round(answered.reduce((a, b) => a + b, 0) / answered.length) : 0;
+  const mins = Math.max(1, Math.round((Date.now() - L.started) / 60000));
+  if (answered.length) { S.best[l.id] = Math.max(S.best[l.id] || 0, avg); S.done[l.id] = (S.done[l.id] || 0) + 1; save(); }
+
+  const name = tgUser && tgUser.first_name ? `, ${tgUser.first_name}` : '';
+  const [title, msg] = !answered.length ? ['Урок пролистан', 'В следующий раз попробуйте повторить хотя бы пару фраз вслух — так они запомнятся гораздо быстрее.']
+    : avg >= 85 ? [`Великолепно${name}!`, 'Фразы звучат уверенно и по-американски. Завтра они вспомнятся сами — проверьте!']
+    : avg >= 60 ? [`Хорошая работа${name}!`, 'Ещё пара повторений — и эти фразы станут вашими. Спокойно, в своём темпе.']
+    : [`Вы молодец${name}!`, 'Самое трудное — начать говорить вслух. Пройдите урок ещё раз, с медленным голосом.'];
+  $('#done-title').textContent = title;
+  $('#done-msg').textContent = msg;
+  $('#st-phrases').textContent = answered.length;
+  $('#st-score').textContent = answered.length ? `${avg}%` : '—';
+  $('#st-time').textContent = mins;
+  $('#st-phrases-l').textContent = plural(answered.length, 'фраза', 'фразы', 'фраз');
+  $('#st-time-l').textContent = plural(mins, 'минута', 'минуты', 'минут');
+  $('#results').innerHTML = l.phrases.map((p, i) => {
+    const s = L.scores[i];
+    const c = s == null ? 'skip' : s >= 80 ? 'hi' : s >= 50 ? 'mid' : 'lo';
+    return `<li><span lang="en">${esc(p.en)}</span><small class="${c}">${s == null ? 'пропущено' : s + '%'}</small></li>`;
+  }).join('');
+  const nextI = (L.lesson + 1) % LESSONS.length;
+  $('#btn-next-lesson').innerHTML = `Следующий урок: ${esc(LESSONS[nextI].title)}<svg class="i"><use href="#i-arrow"/></svg>`;
+  $('#json').hidden = true;
+  L.result = { app: 'teatime', lesson: l.id, title: l.title, score: avg, phrases: answered.length, total: l.phrases.length, minutes: mins, streak: S.streak, date: today() };
+  $('#send-label').textContent = inTG ? 'Отправить результат в чат' : 'Показать результат для бота';
+
+  go('done', 1);
+  haptic.ok();
+  if (motion) {
+    A.animate('.done__art', { scale: [.8, 1], opacity: [0, 1], duration: 700, delay: 200, ease: 'outBack(1.6)' });
+    A.animate('.done .steam', { translateY: [6, -6], opacity: [.2, .9], duration: 1600, delay: A.stagger(260), loop: true, alternate: true, ease: 'inOutSine' });
+    A.animate('.done .leaf', { rotate: [-8, 8], translateY: [0, -6], duration: 2200, delay: A.stagger(400), loop: true, alternate: true, ease: 'inOutSine' });
+    A.animate('.stat, .results, .done__actions > *', { opacity: [0, 1], translateY: [14, 0], duration: 500, delay: A.stagger(60, { start: 350 }), ease: 'outCubic' });
+  }
+}
+
+/* Отправка результата боту. tg.sendData работает, только если приложение
+   открыто кнопкой клавиатуры бота (KeyboardButton web_app); тогда
+   Telegram закроет приложение и пришлёт боту JSON. Вне Telegram — показываем JSON. */
+function sendResult() {
+  const data = JSON.stringify(L.result);
+  if (inTG) {
+    try {
+      tg.sendData(data);
+      setTimeout(() => toast('Отправка работает, если приложение открыто кнопкой внизу чата с ботом. Прогресс в любом случае сохранён.', 4200), 1200);
+    } catch (e) { toast('Не получилось отправить — прогресс сохранён в приложении'); }
+  } else {
+    const pre = $('#json');
+    pre.textContent = data;
+    pre.hidden = false;
+    animate(pre, { opacity: [0, 1], translateY: [8, 0], duration: 300, ease: 'outCubic' });
+    toast('Вне Telegram — данные для бота показаны ниже');
+  }
+}
+
+/* =========================================================
+   9. НАСТРОЙКИ
+   ========================================================= */
+function renderVoiceSelect() {
+  const sel = $('#voice');
+  if (!sel) return;
+  if (!hasVoice()) {
+    sel.innerHTML = '<option>Голоса недоступны</option>';
+    sel.disabled = true;
+    $('#voice-note').textContent = 'В этом окне нет голосов. Откройте приложение в Telegram на iPhone или в браузере Chrome / Safari — там есть американские голоса.';
+    return;
+  }
+  sel.disabled = false;
+  sel.innerHTML = voices.map(v => `<option value="${esc(v.name)}"${voice && v.name === voice.name ? ' selected' : ''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
+  $('#voice-note').textContent = 'Американские голоса (en-US) стоят первыми.';
+}
+function applyPrefs() {
+  $$('#speed button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.rate === +S.rate)));
+  $('#ru-switch').setAttribute('aria-checked', String(!!S.ru));
+  document.body.classList.toggle('hide-ru', !S.ru);
+}
+let lastFocus = null;
+function openSettings() {
+  lastFocus = document.activeElement;
+  stopSpeaking();
+  renderVoiceSelect();
+  applyPrefs();
+  $('#scrim').hidden = false; $('#settings').hidden = false;
+  animate('#scrim', { opacity: [0, 1], duration: 200, ease: 'outQuad' });
+  animate('#settings', { translateY: ['100%', '0%'], duration: 380, ease: 'outCubic' });
+  if (useTgBack) { try { tg.BackButton.show(); } catch (e) {} }
+  $('#btn-close-settings').focus({ preventScroll: true });
+}
+function closeSettings() {
+  const fin = () => {
+    $('#scrim').hidden = true; $('#settings').hidden = true;
+    if (useTgBack && current.id === 'home') { try { tg.BackButton.hide(); } catch (e) {} }
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  };
+  if (motion) { A.animate('#scrim', { opacity: 0, duration: 180 }); A.animate('#settings', { translateY: '100%', duration: 220, ease: 'inQuad', onComplete: fin }); }
+  else fin();
+}
+
+/* =========================================================
+   10. ОБРАБОТЧИКИ (один делегированный обработчик на весь документ)
+   ========================================================= */
+document.addEventListener('click', e => {
+  const t = e.target;
+  const btn = t.closest('button, .word');
+  if (!btn) {
+    if (t.id === 'scrim') closeSettings();
+    return;
+  }
+  if (btn.matches('[data-open-settings]')) return openSettings();
+  if (btn.matches('[data-home]')) { haptic.tap(); go('home', -1); renderHome(); return; }
+  if (btn.matches('[data-lesson]')) { haptic.tap(); return startLesson(+btn.dataset.lesson); }
+
+  if (btn.classList.contains('word')) {
+    // Отдельное слово — чуть медленнее, чтобы расслышать
+    stopRecording();
+    return speak(btn.dataset.w.replace(/[.,!?]/g, ''), { rate: Math.min(S.rate, .8), words: [btn] });
+  }
+  switch (btn.id) {
+    case 'btn-listen': if (btn.classList.contains('is-playing')) return stopSpeaking(); stopRecording(); return speak(cur().en, { words: $$('#phrase .word'), button: btn });
+    case 'btn-slow': if (btn.classList.contains('is-playing')) return stopSpeaking(); stopRecording(); return speak(cur().en, { rate: .6, words: $$('#phrase .word'), button: btn });
+    case 'btn-rec': return toggleRecording();
+    case 'btn-next': return nextPhrase();
+    case 'btn-again': haptic.tap(); return startLesson(L.lesson);
+    case 'btn-next-lesson': haptic.tap(); return startLesson((L.lesson + 1) % LESSONS.length);
+    case 'btn-send': return sendResult();
+    case 'btn-close-settings': return closeSettings();
+    case 'btn-test-voice': return speak("Hi! Let's practice a little English today.", { onEnd: null });
+    case 'ru-switch': S.ru = !S.ru; save(); applyPrefs(); return;
+    case 'btn-reset':
+      if (btn.dataset.confirm !== '1') { btn.dataset.confirm = '1'; btn.textContent = 'Нажмите ещё раз, чтобы стереть прогресс'; setTimeout(() => { btn.dataset.confirm = ''; btn.textContent = 'Сбросить прогресс'; }, 4000); return; }
+      { const keep = { rate: S.rate, voice: S.voice, ru: S.ru }; S = Object.assign(blank(), keep); save(); renderHome(); btn.dataset.confirm = ''; btn.textContent = 'Сбросить прогресс'; toast('Прогресс сброшен'); closeSettings(); }
+      return;
+  }
+  if (btn.dataset.rate) { S.rate = +btn.dataset.rate; save(); applyPrefs(); haptic.tap(); return; }
+  if (btn.dataset.rateSelf) { commitScore(+btn.dataset.rateSelf); haptic.ok(); afterSelfRate(+btn.dataset.rateSelf); return; }
+  if (btn.dataset.act) {
+    const a = btn.dataset.act;
+    if (a === 'retry') { $('#feedback').hidden = true; return toggleRecording(); }
+    if (a === 'slow') return speak(cur().en, { rate: .6, words: $$('#phrase .word'), button: $('#btn-slow') });
+    if (a === 'listen') return speak(cur().en, { words: $$('#phrase .word'), button: $('#btn-listen') });
+    if (a === 'mine' && REC.url) { stopSpeaking(); const au = new Audio(REC.url); au.play().catch(() => toast('Не удалось воспроизвести запись')); return; }
+  }
+});
+// Слова — с клавиатуры тоже
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('word')) { e.preventDefault(); e.target.click(); }
+  if (e.key === 'Escape' && !$('#settings').hidden) closeSettings();
+});
+$('#voice').addEventListener('change', e => {
+  voice = voices.find(v => v.name === e.target.value) || voice;
+  S.voice = voice ? voice.name : ''; save();
+  renderVoiceLine();
+  speak('Nice to meet you.');
+});
+
+function afterSelfRate(score) {
+  const [t, s] = praise(score);
+  const fb = $('#feedback');
+  fb.innerHTML = `<div class="fb-head">${scoreRing(score)}<div><p class="fb-title">${t}</p><p class="fb-sub">Это ваша самооценка — честная и самая полезная.</p></div></div>
+    <div class="fb-actions"><button class="btn btn--soft" type="button" data-act="slow"><svg class="i"><use href="#i-slow"/></svg>Медленно</button><button class="btn btn--soft" type="button" data-act="retry"><svg class="i"><use href="#i-redo"/></svg>Ещё раз</button></div>`;
+  revealFeedback();
+  animateRing(score);
+}
+
+// Если вкладку свернули во время записи или озвучки — останавливаем
+document.addEventListener('visibilitychange', () => { if (document.hidden) { stopSpeaking(); stopRecording(); } });
+
+/* =========================================================
+   11. СТАРТ
+   ========================================================= */
+// Шрифт для транскрипции: грузим из Google Fonts ровно те знаки, что есть в уроках
+(() => {
+  const chars = [...new Set(LESSONS.flatMap(l => l.phrases.map(p => p.ipa)).join(''))].join('');
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@500&display=swap&text=' + encodeURIComponent(chars);
+  document.head.appendChild(link);
+})();
+
+applyPrefs();
+renderHome();
+renderVoiceLine();
+if (motion) {
+  A.animate('.home__top, .hello, .section-title, .lesson-card, .home__cta, .hint', { opacity: [0, 1], translateY: [14, 0], duration: 520, delay: A.stagger(60), ease: 'outCubic' });
+}
+}
+</script>
+</body>
+</html>

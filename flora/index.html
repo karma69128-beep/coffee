@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Flora — фотографии полевых цветов</title>
+  <meta name="claude:search" content="Тёмный сайт-портфолио фотографа полевых цветов Flora: огромный заголовок на фоне ромашек на закате, серии ромашек, лаванды, маков и подсолнухов, галерея с фильтрами, полноэкранный тур в стиле сторис, вопросы и форма заявки. Анимации на Anime.js, адаптив для телефона и компьютера.">
+  <meta name="description" content="Flora — портфолио фотографа полевых цветов: ромашки, лаванда, маки и подсолнухи. Серии, галерея и съёмки на рассвете и закате.">
+  <meta name="theme-color" content="#0d0c0b">
+  <meta property="og:title" content="Flora — фотографии полевых цветов">
+  <meta property="og:description" content="Четыре серии, двенадцать полей и один короткий час света.">
+  <meta property="og:image" content="img/og.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0c0b'/%3E%3Cg fill='%23f3efe9'%3E%3Cellipse cx='16' cy='8' rx='3' ry='5'/%3E%3Cellipse cx='16' cy='24' rx='3' ry='5'/%3E%3Cellipse cx='8' cy='16' rx='5' ry='3'/%3E%3Cellipse cx='24' cy='16' rx='5' ry='3'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ff5a36'/%3E%3C/svg%3E">
+  <link rel="preload" as="image" href="img/daisy-field-800.webp" media="(max-width: 767px)">
+  <link rel="preload" as="image" href="img/daisy-sunset-2400.webp" media="(min-width: 768px)">
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__floraReady)document.documentElement.classList.add('no-anim');},2500);</script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержанию</a>
+
+  <header class="header" id="header">
+    <div class="header__inner container">
+      <a class="logo" href="#top" aria-label="Flora — на главную">
+        <svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor"><ellipse cx="16" cy="8" rx="3" ry="5"/><ellipse cx="16" cy="24" rx="3" ry="5"/><ellipse cx="8" cy="16" rx="5" ry="3"/><ellipse cx="24" cy="16" rx="5" ry="3"/></g><circle cx="16" cy="16" r="4" fill="var(--accent)"/></svg>
+        <span>Flora</span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="#series">Серии</a>
+        <a href="#gallery">Кадры</a>
+        <a href="#process">Съёмка</a>
+        <a href="#faq">Вопросы</a>
+      </nav>
+      <a class="btn btn--light header__cta" href="#contact">Заказать съёмку</a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Открыть меню">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="menu" id="menu" hidden>
+    <nav class="menu__nav" aria-label="Мобильное меню">
+      <a href="#series"><small>01</small>Серии</a>
+      <a href="#gallery"><small>02</small>Кадры</a>
+      <a href="#process"><small>03</small>Съёмка</a>
+      <a href="#faq"><small>04</small>Вопросы</a>
+      <a href="#contact"><small>05</small>Заказать съёмку</a>
+    </nav>
+    <p class="menu__note">Снимаю с мая по сентябрь. Ответ на заявку — в течение дня.</p>
+  </div>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <picture class="hero__media">
+        <source media="(max-width: 767px)" srcset="img/daisy-field-800.webp" width="700" height="875">
+        <source media="(min-width: 768px)" srcset="img/daisy-sunset-1000.webp 1000w, img/daisy-sunset-2400.webp 2400w" sizes="100vw" width="2400" height="1600">
+        <img class="hero__img" src="img/daisy-sunset-2400.webp" width="2400" height="1600" alt="Ромашки на закате, солнце садится за поле" fetchpriority="high" decoding="async">
+      </picture>
+      <div class="hero__shade" aria-hidden="true"></div>
+
+      <div class="hero__word" aria-hidden="true">Flora</div>
+
+      <div class="hero__content container">
+        <div class="hero__text">
+          <p class="eyebrow hero__eyebrow"><span class="dot"></span>Фотограф полевых цветов · сезон 2026</p>
+          <h1 class="hero__title" id="hero-title">
+            <span class="line"><span>Двенадцать полей</span></span>
+            <span class="line"><span>на краю лета</span></span>
+          </h1>
+          <p class="hero__lead">Снимаю цветы там, где они растут: на рассвете, в росе и в последние двадцать минут перед закатом.</p>
+          <div class="hero__actions">
+            <a class="btn btn--accent" href="#series">
+              Смотреть серии
+              <span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </a>
+            <button class="btn btn--ghost" type="button" data-tour="all">
+              <span class="btn__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+              Тур по сериям · 0:56
+            </button>
+          </div>
+        </div>
+
+        <button class="hero__card" type="button" data-tour="daisies" aria-label="Открыть тур по серии «Ромашки на закате»">
+          <img src="img/daisy-field-800.webp" width="700" height="875" alt="" decoding="async">
+          <span class="hero__card-body">
+            <span class="eyebrow">Серия 01</span>
+            <span class="hero__card-title">Ромашки на закате</span>
+            <span class="hero__card-meta">Июнь · 48 кадров</span>
+          </span>
+          <span class="hero__card-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        </button>
+      </div>
+
+      <a class="hero__scroll" href="#about" aria-label="Листать вниз">
+        <span></span>
+      </a>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about section" id="about" aria-labelledby="about-title">
+      <div class="container about__grid">
+        <figure class="about__photo reveal-img">
+          <img src="img/daisy-black-800.webp" srcset="img/daisy-black-800.webp 800w, img/daisy-black-1600.webp 1600w" sizes="(min-width: 1024px) 40vw, 100vw" width="1600" height="900" alt="Ромашка крупным планом на чёрном фоне" loading="lazy" decoding="async">
+        </figure>
+        <div class="about__body">
+          <p class="eyebrow reveal">О проекте</p>
+          <h2 class="h2 reveal" id="about-title">Одно поле — один свет — одна серия</h2>
+          <p class="about__lead reveal">Каждую серию я снимаю на одном поле в течение нескольких дней. Возвращаюсь, пока не совпадут погода, роса и низкое солнце. Так получаются кадры, в которых видно, как пахнет июнь.</p>
+
+          <dl class="spec">
+            <div class="spec__row reveal"><dt>Где снимаю</dt><dd>Поля, луга и сады в пределах дня пути от дома. Без оранжерей и студийных фонов.</dd></div>
+            <div class="spec__row reveal"><dt>Когда</dt><dd>С 4:30 до 7:00 и за час до заката. Днём свет плоский — днём я сплю.</dd></div>
+            <div class="spec__row reveal"><dt>Чем</dt><dd>Полнокадровая камера, светосильный портретник и макрообъектив 100 мм.</dd></div>
+            <div class="spec__row reveal"><dt>Что получаете</dt><dd>Файлы для печати до 120 см, веб-версии и подбор кадров под интерьер.</dd></div>
+          </dl>
+
+          <ul class="stats" aria-label="Проект в цифрах">
+            <li class="reveal"><b data-count="12">12</b><span>полей</span></li>
+            <li class="reveal"><b data-count="4">4</b><span>сезона</span></li>
+            <li class="reveal"><b data-count="3200" data-format="space">3 200</b><span>кадров в архиве</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERIES -->
+    <section class="series section" id="series" aria-labelledby="series-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow reveal">Серии</p>
+            <h2 class="h2 reveal" id="series-title">Четыре поля этого лета</h2>
+          </div>
+          <p class="section-head__note reveal">Нажмите на серию — откроется полноэкранный тур. Листайте стрелками, свайпом или просто смотрите.</p>
+        </div>
+
+        <ul class="series__list" role="list">
+          <li class="card reveal-card">
+            <button class="card__btn" type="button" data-tour="daisies">
+              <span class="card__media"><img src="img/daisy-field-800.webp" width="700" height="875" alt="Поле ромашек на закате у моря" loading="lazy" decoding="async"></span>
+              <span class="card__row"><span class="card__title">Ромашки</span><span class="card__num">01</span></span>
+              <span class="card__meta">Июнь · закат · 48 кадров</span>
+            </button>
+          </li>
+          <li class="card reveal-card">
+            <button class="card__btn" type="button" data-tour="lavender">
+              <span class="card__media"><img src="img/lavender-800.webp" width="800" height="533" alt="Ряды лаванды на рассвете" loading="lazy" decoding="async"></span>
+              <span class="card__row"><span class="card__title">Лаванда</span><span class="card__num">02</span></span>
+              <span class="card__meta">Июль · рассвет · 64 кадра</span>
+            </button>
+          </li>
+          <li class="card reveal-card">
+            <button class="card__btn" type="button" data-tour="poppies">
+              <span class="card__media"><img src="img/poppies-800.webp" width="800" height="482" alt="Красные маки на фоне синего неба" loading="lazy" decoding="async"></span>
+              <span class="card__row"><span class="card__title">Маки</span><span class="card__num">03</span></span>
+              <span class="card__meta">Май · полдень · 32 кадра</span>
+            </button>
+          </li>
+          <li class="card reveal-card">
+            <button class="card__btn" type="button" data-tour="sunflowers">
+              <span class="card__media"><img src="img/sunflower-field-800.webp" width="800" height="1067" alt="Подсолнух на поле под голубым небом" loading="lazy" decoding="async"></span>
+              <span class="card__row"><span class="card__title">Подсолнухи</span><span class="card__num">04</span></span>
+              <span class="card__meta">Август · вечер · 56 кадров</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- QUOTE / WIDE -->
+    <section class="wide" aria-label="Цитата">
+      <div class="wide__media">
+        <img src="img/lavender-1600.webp" srcset="img/lavender-800.webp 800w, img/lavender-1600.webp 1600w" sizes="100vw" width="1600" height="1067" alt="Лавандовое поле в лучах заходящего солнца" loading="lazy" decoding="async">
+      </div>
+      <div class="wide__shade" aria-hidden="true"></div>
+      <blockquote class="wide__quote container">
+        <p class="reveal">«Хороший кадр — это девять десятых ожидания и одна десятая — вовремя присесть»</p>
+      </blockquote>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="gallery section" id="gallery" aria-labelledby="gallery-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow reveal">Кадры</p>
+            <h2 class="h2 reveal" id="gallery-title">Избранное из архива</h2>
+          </div>
+          <div class="filters reveal" role="group" aria-label="Фильтр кадров">
+            <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">Все <span>16</span></button>
+            <button class="chip" type="button" data-filter="field" aria-pressed="false">Поля <span>6</span></button>
+            <button class="chip" type="button" data-filter="close" aria-pressed="false">Крупно <span>4</span></button>
+            <button class="chip" type="button" data-filter="bouquet" aria-pressed="false">Букеты <span>3</span></button>
+            <button class="chip" type="button" data-filter="bloom" aria-pressed="false">Цветение <span>3</span></button>
+          </div>
+        </div>
+
+        <ul class="grid" role="list" id="grid">
+          <li class="grid__item" data-cat="field"><button type="button" class="grid__btn"><img src="img/lavender-800.webp" srcset="img/lavender-800.webp 800w, img/lavender-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="533" alt="Лавандовое поле на закате" loading="lazy" decoding="async"><span class="grid__cap">Лаванда, июль</span></button></li>
+          <li class="grid__item" data-cat="close"><button type="button" class="grid__btn"><img src="img/rose-red-800.webp" srcset="img/rose-red-800.webp 800w, img/rose-red-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="1160" alt="Красная роза в тени" loading="lazy" decoding="async"><span class="grid__cap">Роза после дождя</span></button></li>
+          <li class="grid__item" data-cat="bloom"><button type="button" class="grid__btn"><img src="img/sakura-sky-800.webp" srcset="img/sakura-sky-800.webp 800w, img/sakura-sky-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="500" alt="Ветка цветущей сакуры на фоне неба" loading="lazy" decoding="async"><span class="grid__cap">Сакура, апрель</span></button></li>
+          <li class="grid__item" data-cat="field"><button type="button" class="grid__btn"><img src="img/tulips-sky-800.webp" srcset="img/tulips-sky-800.webp 800w, img/tulips-sky-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="1200" alt="Красно-белые тюльпаны снизу на фоне неба" loading="lazy" decoding="async"><span class="grid__cap">Тюльпаны снизу</span></button></li>
+          <li class="grid__item" data-cat="close"><button type="button" class="grid__btn"><img src="img/daisy-black-800.webp" srcset="img/daisy-black-800.webp 800w, img/daisy-black-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="450" alt="Ромашка на чёрном фоне" loading="lazy" decoding="async"><span class="grid__cap">Одна из тысячи</span></button></li>
+          <li class="grid__item" data-cat="bouquet"><button type="button" class="grid__btn"><img src="img/bouquet-dark-800.webp" srcset="img/bouquet-dark-800.webp 800w, img/bouquet-dark-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="1280" alt="Тёмный букет из роз и протей" loading="lazy" decoding="async"><span class="grid__cap">Букет «Октябрь»</span></button></li>
+          <li class="grid__item" data-cat="field"><button type="button" class="grid__btn"><img src="img/orange-poppies-800.webp" srcset="img/orange-poppies-800.webp 800w, img/orange-poppies-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="534" alt="Оранжевые калифорнийские маки под синим небом" loading="lazy" decoding="async"><span class="grid__cap">Эшшольция</span></button></li>
+          <li class="grid__item" data-cat="close"><button type="button" class="grid__btn"><img src="img/cosmos-800.webp" srcset="img/cosmos-800.webp 800w, img/cosmos-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="1200" alt="Белая космея на фоне облаков" loading="lazy" decoding="async"><span class="grid__cap">Космея и облака</span></button></li>
+          <li class="grid__item" data-cat="bloom"><button type="button" class="grid__btn"><img src="img/fuji-800.webp" srcset="img/fuji-800.webp 800w, img/fuji-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="533" alt="Цветущая сакура на фоне заснеженной горы" loading="lazy" decoding="async"><span class="grid__cap">Гора и цветы</span></button></li>
+          <li class="grid__item" data-cat="bouquet"><button type="button" class="grid__btn"><img src="img/roses-wall-800.webp" srcset="img/roses-wall-800.webp 800w, img/roses-wall-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="532" alt="Стена из красных роз" loading="lazy" decoding="async"><span class="grid__cap">Сто одна роза</span></button></li>
+          <li class="grid__item" data-cat="field"><button type="button" class="grid__btn"><img src="img/sunflower-800.webp" srcset="img/sunflower-800.webp 800w, img/sunflower-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="1200" alt="Подсолнух в контровом свете" loading="lazy" decoding="async"><span class="grid__cap">Подсолнух на просвет</span></button></li>
+          <li class="grid__item" data-cat="close"><button type="button" class="grid__btn"><img src="img/tulip-pink-800.webp" srcset="img/tulip-pink-800.webp 800w, img/tulip-pink-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="450" alt="Розовый тюльпан на розовом фоне" loading="lazy" decoding="async"><span class="grid__cap">Тюльпан, студия</span></button></li>
+          <li class="grid__item" data-cat="field"><button type="button" class="grid__btn"><img src="img/sunflowers-800.webp" srcset="img/sunflowers-800.webp 800w, img/sunflowers-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="533" alt="Плотное поле подсолнухов" loading="lazy" decoding="async"><span class="grid__cap">Тысяча солнц</span></button></li>
+          <li class="grid__item" data-cat="bouquet"><button type="button" class="grid__btn"><img src="img/rose-dark-800.webp" srcset="img/rose-dark-800.webp 800w, img/rose-dark-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="1000" alt="Розовые цветы в мягком свете" loading="lazy" decoding="async"><span class="grid__cap">Пионовидные розы</span></button></li>
+          <li class="grid__item" data-cat="bloom"><button type="button" class="grid__btn"><img src="img/sakura-800.webp" srcset="img/sakura-800.webp 800w, img/sakura-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="530" alt="Облако цветущей сакуры" loading="lazy" decoding="async"><span class="grid__cap">Розовое облако</span></button></li>
+          <li class="grid__item" data-cat="field"><button type="button" class="grid__btn"><img src="img/tulips-gold-800.webp" srcset="img/tulips-gold-800.webp 800w, img/tulips-gold-1600.webp 1600w" sizes="(min-width: 1024px) 31vw, 50vw" width="800" height="533" alt="Тюльпаны в золотом вечернем свете" loading="lazy" decoding="async"><span class="grid__cap">Золотой час</span></button></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="process section" id="process" aria-labelledby="process-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow reveal">Съёмка</p>
+            <h2 class="h2 reveal" id="process-title">Как проходит съёмка для вас</h2>
+          </div>
+          <p class="section-head__note reveal">Портрет в поле, свадебная прогулка или серия для интерьера — работаю по одной схеме.</p>
+        </div>
+
+        <ol class="steps" role="list">
+          <li class="step reveal-card">
+            <div class="step__media"><img src="img/tulips-gold-800.webp" width="800" height="533" alt="Тюльпаны в вечернем свете" loading="lazy" decoding="async"></div>
+            <p class="step__num">01</p>
+            <h3 class="step__title">Выбираем поле</h3>
+            <p class="step__text">Присылаю 3–4 места, которые цветут в ваши даты, с фото и прогнозом.</p>
+          </li>
+          <li class="step reveal-card">
+            <div class="step__media"><img src="img/cosmos-800.webp" width="800" height="1200" alt="Космея на фоне неба" loading="lazy" decoding="async"></div>
+            <p class="step__num">02</p>
+            <h3 class="step__title">Ловим свет</h3>
+            <p class="step__text">Съёмка длится 60–90 минут на рассвете или закате. Если погода подвела — переносим бесплатно.</p>
+          </li>
+          <li class="step reveal-card">
+            <div class="step__media"><img src="img/bouquet-dark-800.webp" width="800" height="1280" alt="Тёмный букет" loading="lazy" decoding="async"></div>
+            <p class="step__num">03</p>
+            <h3 class="step__title">Получаете кадры</h3>
+            <p class="step__text">Через 10 дней — галерея из 40–60 обработанных фото и файлы для печати.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq section" id="faq" aria-labelledby="faq-title">
+      <div class="container faq__grid">
+        <div>
+          <p class="eyebrow reveal">Вопросы</p>
+          <h2 class="h2 reveal" id="faq-title">Съёмка и условия</h2>
+        </div>
+        <div class="acc">
+          <div class="acc__item reveal">
+            <h3><button class="acc__btn" type="button" aria-expanded="false" aria-controls="faq-1" id="faq-1-btn">Сколько стоит съёмка?<span class="acc__icon" aria-hidden="true"></span></button></h3>
+            <div class="acc__panel" id="faq-1" role="region" aria-labelledby="faq-1-btn"><div><p>Портрет в поле — от 18 000 ₽ за 60 минут и 40 фото. Свадебная прогулка — от 35 000 ₽. Печать на хлопковой бумаге считаю отдельно.</p></div></div>
+          </div>
+          <div class="acc__item reveal">
+            <h3><button class="acc__btn" type="button" aria-expanded="false" aria-controls="faq-2" id="faq-2-btn">Что, если в день съёмки дождь?<span class="acc__icon" aria-hidden="true"></span></button></h3>
+            <div class="acc__panel" id="faq-2" role="region" aria-labelledby="faq-2-btn"><div><p>Переносим на ближайший подходящий день без доплаты. Лёгкий туман и пасмурный рассвет я, наоборот, люблю — предупрежу, если стоит рискнуть.</p></div></div>
+          </div>
+          <div class="acc__item reveal">
+            <h3><button class="acc__btn" type="button" aria-expanded="false" aria-controls="faq-3" id="faq-3-btn">Можно ли купить отпечаток из серий?<span class="acc__icon" aria-hidden="true"></span></button></h3>
+            <div class="acc__panel" id="faq-3" role="region" aria-labelledby="faq-3-btn"><div><p>Да. Каждый кадр печатается тиражом до 25 экземпляров, с подписью и номером. Размеры — от 30×40 до 80×120 см.</p></div></div>
+          </div>
+          <div class="acc__item reveal">
+            <h3><button class="acc__btn" type="button" aria-expanded="false" aria-controls="faq-4" id="faq-4-btn">Нужно ли бронировать заранее?<span class="acc__icon" aria-hidden="true"></span></button></h3>
+            <div class="acc__panel" id="faq-4" role="region" aria-labelledby="faq-4-btn"><div><p>Лучше за 2–3 недели: каждое поле цветёт 7–10 дней, и рассветы в июне разбирают быстро. Предоплата — 30%.</p></div></div>
+          </div>
+          <div class="acc__item reveal">
+            <h3><button class="acc__btn" type="button" aria-expanded="false" aria-controls="faq-5" id="faq-5-btn">Можно приехать с собакой?<span class="acc__icon" aria-hidden="true"></span></button></h3>
+            <div class="acc__panel" id="faq-5" role="region" aria-labelledby="faq-5-btn"><div><p>Конечно. Если поле частное, я заранее договорюсь с хозяевами — и про собаку тоже.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact section" id="contact" aria-labelledby="contact-title">
+      <div class="container contact__grid">
+        <div class="contact__intro">
+          <p class="eyebrow reveal">Заявка</p>
+          <h2 class="h2 contact__title reveal" id="contact-title">Снимем ваше поле?</h2>
+          <p class="contact__lead reveal">Расскажите, что хотите снять, — я подберу место и время, когда там будет лучший свет. Ответ в течение дня.</p>
+        </div>
+
+        <form class="form reveal" id="form" novalidate>
+          <div class="form__fields">
+            <div class="field">
+              <label for="f-name">Как вас зовут</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="80" aria-describedby="f-name-err">
+              <p class="field__err" id="f-name-err" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="f-contact">Телефон или Telegram</label>
+              <input id="f-contact" name="contact" type="text" autocomplete="tel" required maxlength="80" placeholder="+7 900 000-00-00 или @username" aria-describedby="f-contact-err">
+              <p class="field__err" id="f-contact-err" aria-live="polite"></p>
+            </div>
+            <fieldset class="field field--chips">
+              <legend>Что снимаем</legend>
+              <div class="chips">
+                <label class="chip chip--radio"><input type="radio" name="type" value="portrait" checked><span>Портрет в поле</span></label>
+                <label class="chip chip--radio"><input type="radio" name="type" value="wedding"><span>Свадьба</span></label>
+                <label class="chip chip--radio"><input type="radio" name="type" value="print"><span>Купить отпечаток</span></label>
+                <label class="chip chip--radio"><input type="radio" name="type" value="other"><span>Своя идея</span></label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="f-msg">Пара слов о задумке <span class="muted">— необязательно</span></label>
+              <textarea id="f-msg" name="message" rows="3" maxlength="600"></textarea>
+            </div>
+          </div>
+          <div class="form__foot">
+            <button class="btn btn--accent form__submit" type="submit">
+              <span class="form__submit-label">Отправить заявку</span>
+              <span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </button>
+            <p class="form__hint">Нажимая кнопку, вы соглашаетесь, что я свяжусь с вами по указанному контакту.</p>
+          </div>
+          <div class="form__done" role="status" aria-live="polite" hidden>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 25l7 7 13-15"/></svg>
+            <h3>Заявка заполнена</h3>
+            <p>Это демо-версия: форма пока не подключена к почте или Telegram, поэтому заявка никуда не ушла.</p>
+            <button class="btn btn--ghost" type="button" data-form-reset>Отправить ещё одну</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__word" aria-hidden="true">Flora</div>
+      <div class="footer__row">
+        <p>© 2026 Flora. Все фотографии — авторские.</p>
+        <nav class="footer__nav" aria-label="Нижнее меню">
+          <a href="#series">Серии</a>
+          <a href="#gallery">Кадры</a>
+          <a href="#faq">Вопросы</a>
+          <a href="#top">Наверх ↑</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FULLSCREEN TOUR -->
+  <div class="tour" id="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" hidden>
+    <div class="tour__stage" aria-hidden="true"></div>
+    <div class="tour__shade" aria-hidden="true"></div>
+
+    <div class="tour__top">
+      <div class="tour__bars" aria-hidden="true"></div>
+      <div class="tour__bar-row">
+        <p class="tour__label"><span class="tour__series"></span> · <span class="tour__count"></span></p>
+        <div class="tour__ctrls">
+          <button class="tour__icon-btn tour__pause" type="button" aria-label="Пауза">
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+            <span class="tour__pause-label">Пауза</span>
+          </button>
+          <button class="tour__icon-btn tour__close" type="button" aria-label="Закрыть тур">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tour__bottom">
+      <div class="tour__caption" aria-live="polite">
+        <h2 class="tour__title" id="tour-title"></h2>
+        <p class="tour__text"></p>
+      </div>
+      <div class="tour__nav">
+        <button class="tour__icon-btn tour__prev" type="button" aria-label="Предыдущий кадр">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="btn btn--accent tour__next" type="button">
+          <span class="tour__next-label">Дальше</span>
+          <span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/anime.umd.min.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>

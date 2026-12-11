@@ -169,9 +169,13 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .word:active { background: var(--soft); }
 .phrase__help { margin-top: 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
 
-.ipa { margin-top: 12px; font-family: "Noto Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 17px; color: #4A4640; letter-spacing: .01em; }
-.ru-read { margin-top: 4px; font-size: 15px; color: var(--muted); font-weight: 600; }
-.ru-read b { color: var(--ink); font-weight: 700; }
+/* Произношение русскими буквами — вместо латинской транскрипции */
+.ru-read { margin-top: 14px; width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border: 0; border-radius: 16px; background: var(--accent-soft); font: inherit; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease, background-color .15s ease; }
+.ru-read:active { transform: scale(.98); background: #D5E8DD; }
+.ru-read:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ru-read .i { flex: none; width: 20px; height: 20px; margin-top: 3px; color: var(--accent); }
+.ru-read small { display: block; font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: .02em; }
+.ru-read b { display: block; font-size: 19px; line-height: 1.35; font-weight: 800; color: var(--ink); }
 .hide-ru .ru-read { display: none; }
 .translation { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 18px; font-weight: 700; }
 .tip { margin-top: 12px; display: flex; gap: 12px; padding: 14px; border-radius: 18px; background: #FBF6EC; border: 1px solid #F0E6D3; }
@@ -360,8 +364,7 @@ select { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; bo
           <span class="chip chip--us">🇺🇸 US English</span>
         </div>
         <p class="phrase" id="phrase" lang="en"></p>
-                <p class="ipa" id="ipa" lang="en"></p>
-        <p class="ru-read" id="ru-read"></p>
+        <button type="button" class="ru-read" id="ru-read" data-act="slow" aria-label="Послушать медленно"></button>
         <p class="translation" id="translation"></p>
         <p class="phrase__help">Нажмите на слово, чтобы услышать его отдельно</p>
       </article>
@@ -483,26 +486,26 @@ select { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; bo
 
 /* =========================================================
    1. ДАННЫЕ УРОКОВ
-   Каждая фраза: текст, американская транскрипция, примерное звучание
+   Каждая фраза: текст, примерное американское звучание
    русскими буквами, перевод и простая подсказка без лингвистической зауми.
    ========================================================= */
 const LESSONS = [
   {
     id: 'cafe', title: 'В кафе', level: 'A1', icon: 'i-cup', minutes: 6,
     phrases: [
-      { en: 'Could I get a coffee, please?', ipa: '/kʊd aɪ ɡɛt ə ˈkɑfi pliz/', ru: 'кудай гет э кáфи, плиз',
+      { en: 'Could I get a coffee, please?', ru: 'кудай гет э кáфи, плиз',
         tr: 'Можно мне кофе, пожалуйста?',
         tip: '«Could I» сливается в одно слово — «кудай». Американцы говорят «кáфи» с открытым «а», а не «кофи». В конце голос чуть поднимается — так просьба звучит вежливо.' },
-      { en: 'How much is it?', ipa: '/haʊ mʌtʃ ɪz ɪt/', ru: 'хау мач изит',
+      { en: 'How much is it?', ru: 'хау мач изит',
         tr: 'Сколько это стоит?',
         tip: '«is it» произносится слитно — «изит». Главное слово — «much», выделите его голосом. В конце интонация идёт вниз: это вопрос со словом «how».' },
-      { en: 'Can I pay by card?', ipa: '/kən aɪ peɪ baɪ kɑrd/', ru: 'кэн ай пэй бай кард',
+      { en: 'Can I pay by card?', ru: 'кэн ай пэй бай кард',
         tr: 'Можно оплатить картой?',
         tip: '«Can» звучит коротко и безударно, почти «кн». В «card» звук «р» американский: кончик языка загибается назад и не стучит.' },
-      { en: "I'll have the same, please.", ipa: '/aɪl hæv ðə seɪm pliz/', ru: 'айл хэв зэ сэйм, плиз',
+      { en: "I'll have the same, please.", ru: 'айл хэв зэ сэйм, плиз',
         tr: 'Мне то же самое, пожалуйста.',
         tip: 'В «the» кончик языка мягко касается верхних зубов — получается звук между «д» и «з». «I’ll» — это одно короткое «айл».' },
-      { en: 'Thank you, have a nice day!', ipa: '/θæŋk ju hæv ə naɪs deɪ/', ru: 'сэнкью, хэвэ найс дэй',
+      { en: 'Thank you, have a nice day!', ru: 'сэнкью, хэвэ найс дэй',
         tr: 'Спасибо, хорошего дня!',
         tip: 'В «thank» язык между зубами и лёгкий выдох — не «с» и не «ф». «have a» сливается в «хэвэ». Улыбнитесь на «nice day» — интонация сама станет дружелюбной.' },
     ],
@@ -510,19 +513,19 @@ const LESSONS = [
   {
     id: 'talk', title: 'Знакомство', level: 'A1', icon: 'i-chat', minutes: 6,
     phrases: [
-      { en: 'Nice to meet you.', ipa: '/naɪs tə mit ju/', ru: 'найс тэ мичу',
+      { en: 'Nice to meet you.', ru: 'найс тэ мичу',
         tr: 'Приятно познакомиться.',
         tip: '«to» здесь короткое «тэ». А «meet you» в живой речи сливается в «мичу» — так говорят почти все американцы.' },
-      { en: 'What do you do?', ipa: '/wʌt də jə du/', ru: 'уáдаюду',
+      { en: 'What do you do?', ru: 'уáдаюду',
         tr: 'Кем вы работаете?',
         tip: 'Звучит почти как одно слово: «уадаюду». Сильное только последнее «do» — на нём голос опускается.' },
-      { en: 'Where are you from?', ipa: '/wɛr ər ju frʌm/', ru: 'уэр ар ю фрам',
+      { en: 'Where are you from?', ru: 'уэр ар ю фрам',
         tr: 'Откуда вы?',
         tip: '«where are» звучит мягко, с американским «р». Ударение — на «from», на нём интонация идёт вниз.' },
-      { en: "It's a beautiful day, isn't it?", ipa: '/ɪts ə ˈbjuɾəfəl deɪ ˈɪzənt ɪt/', ru: 'итсэ бьюдифл дэй, изнт ит',
+      { en: "It's a beautiful day, isn't it?", ru: 'итсэ бьюдифл дэй, изнт ит',
         tr: 'Прекрасный день, правда?',
         tip: 'В «beautiful» буква «t» между гласными звучит как быстрое «д»: «бьюдифл». Хвостик «isn’t it» говорите вниз — вы ждёте согласия, а не спрашиваете.' },
-      { en: "I'm learning English.", ipa: '/aɪm ˈlɝnɪŋ ˈɪŋɡlɪʃ/', ru: 'айм лёрнин инглиш',
+      { en: "I'm learning English.", ru: 'айм лёрнин инглиш',
         tr: 'Я учу английский.',
         tip: 'В «learning» тянется американское «ёр» с загнутым языком. «-ing» на конце — в нос, без чёткого «г».' },
     ],
@@ -530,19 +533,19 @@ const LESSONS = [
   {
     id: 'trip', title: 'В поездке', level: 'A2', icon: 'i-map', minutes: 7,
     phrases: [
-      { en: 'Excuse me, where is the station?', ipa: '/ɪkˈskjuz mi wɛr ɪz ðə ˈsteɪʃən/', ru: 'икскьюз ми, уэриз зэ стэйшн',
+      { en: 'Excuse me, where is the station?', ru: 'икскьюз ми, уэриз зэ стэйшн',
         tr: 'Извините, где станция?',
         tip: 'Ударение в «excuse» — на «кью». «where is» сливается в «уэриз». «station» — «стэйшн», без звука «о» в конце.' },
-      { en: 'Could you say that again?', ipa: '/kʊdʒu seɪ ðæt əˈɡɛn/', ru: 'куджу сэй зэт эгéн',
+      { en: 'Could you say that again?', ru: 'куджу сэй зэт эгéн',
         tr: 'Не могли бы вы повторить?',
         tip: '«Could you» превращается в «куджу» — это нормально и звучит естественно. «again» американцы чаще говорят «эгéн».' },
-      { en: "I'd like a ticket to Boston.", ipa: '/aɪd laɪk ə ˈtɪkɪt tə ˈbɔstən/', ru: 'айд лайкэ тикит тэ бóстн',
+      { en: "I'd like a ticket to Boston.", ru: 'айд лайкэ тикит тэ бóстн',
         tr: 'Мне билет до Бостона.',
         tip: '«I’d like a» — «айд лайкэ», плавно и без пауз. Это самый вежливый способ что-то попросить.' },
-      { en: 'How long does it take?', ipa: '/haʊ lɔŋ dəz ɪt teɪk/', ru: 'хау лонг дазит тэйк',
+      { en: 'How long does it take?', ru: 'хау лонг дазит тэйк',
         tr: 'Сколько времени это займёт?',
         tip: '«does it» сливается в «дазит». Выделите голосом «long» — это главное слово вопроса.' },
-      { en: 'Thanks, I really appreciate it.', ipa: '/θæŋks aɪ ˈriəli əˈpriʃiˌeɪɾ ɪt/', ru: 'сэнкс, ай рили эпришиэйдит',
+      { en: 'Thanks, I really appreciate it.', ru: 'сэнкс, ай рили эпришиэйдит',
         tr: 'Спасибо, я очень вам благодарен.',
         tip: '«appreciate it» звучит как «эпришиэйдит»: «t» между гласными снова становится мягким «д». Говорите тепло, не торопясь.' },
     ],
@@ -1032,8 +1035,7 @@ function renderPhrase() {
   $('#phrase-chip').textContent = `Фраза ${L.step + 1}`;
   // Каждое слово — отдельная кнопка: нажали — услышали слово
   $('#phrase').innerHTML = p.en.split(' ').map((w, i) => `<span class="word" role="button" tabindex="0" data-i="${i}" data-w="${esc(w)}">${esc(w)}</span>`).join(' ');
-  $('#ipa').textContent = p.ipa;
-  $('#ru-read').innerHTML = `Звучит примерно как: <b>${esc(p.ru)}</b>`;
+  $('#ru-read').innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span><small>Произносится так</small><b>${esc(p.ru)}</b></span>`;
   $('#translation').textContent = p.tr;
   $('#tip').textContent = p.tip;
   $('#feedback').hidden = true;
@@ -1382,15 +1384,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sto
 /* =========================================================
    11. СТАРТ
    ========================================================= */
-// Шрифт для транскрипции: грузим из Google Fonts ровно те знаки, что есть в уроках
-(() => {
-  const chars = [...new Set(LESSONS.flatMap(l => l.phrases.map(p => p.ipa)).join(''))].join('');
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@500&display=swap&text=' + encodeURIComponent(chars);
-  document.head.appendChild(link);
-})();
-
 applyPrefs();
 renderHome();
 renderVoiceLine();

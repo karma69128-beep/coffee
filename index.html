@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5ECE0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>made by ramil · кофейня</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  // Прячем блоки до анимации, только если движение разрешено.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('anim');
+    // Если Anime.js не загрузится, через 3 секунды просто показываем всё.
+    setTimeout(function () {
+      if (!window.__animeReady) document.documentElement.classList.remove('anim');
+    }, 3000);
+  }
+</script>
+<style>
+  :root {
+    --bg: #F5ECE0;
+    --bg-2: #EFE3D3;
+    --card: #FBF6EF;
+    --line: #E3D4C0;
+    --text: #2A1B12;
+    --muted: #6E5646;      /* 6.3:1 на фоне */
+    --faint: #8A7262;      /* 4.6:1 на фоне */
+    --accent: #9A4A22;     /* корица */
+    --accent-soft: #F1D9C3;
+    --cream: #FFF8EE;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --wide: "Unbounded", "Arial Black", system-ui, sans-serif;
+    --body: "Manrope", -apple-system, "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    position: relative;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  /* мягкое зерно на фоне, как бумага */
+  body::before {
+    content: "";
+    position: absolute; inset: 0;
+    pointer-events: none; z-index: 0;
+    opacity: .35;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .18 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  main, header, footer { position: relative; z-index: 1; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+  /* ---------- шапка ---------- */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: calc(14px + env(safe-area-inset-top)) clamp(16px, 4vw, 40px) 14px;
+    transition: background .4s var(--ease), box-shadow .4s var(--ease);
+  }
+  .nav.solid {
+    background: rgba(245, 236, 224, .96);
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .logo { font-family: var(--wide); font-weight: 700; font-size: 13px; letter-spacing: -.01em; }
+  .nav-links { display: flex; align-items: center; gap: clamp(14px, 3vw, 32px); }
+  .nav-links a.l {
+    font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+    position: relative; padding: 8px 0;
+  }
+  .nav-links a.l::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 1.5px;
+    background: var(--text); transform: scaleX(0); transform-origin: right;
+    transition: transform .35s var(--ease);
+  }
+  .nav-links a.l:hover { color: var(--text); }
+  .nav-links a.l:hover::after { transform: scaleX(1); transform-origin: left; }
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 0 20px; border-radius: 999px;
+    background: var(--text); color: var(--cream);
+    font-size: 14px; font-weight: 700;
+    transition: transform .3s var(--ease), background .3s var(--ease), box-shadow .3s var(--ease);
+  }
+  .pill:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -10px rgba(42, 27, 18, .55); }
+  .pill:active { transform: scale(.97); }
+  .pill.light { background: var(--cream); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+  .pill.light:hover { box-shadow: inset 0 0 0 1px var(--text), 0 10px 24px -12px rgba(42, 27, 18, .35); }
+  .nav .pill { min-height: 38px; padding: 0 16px; font-size: 13px; }
+  @media (max-width: 640px) { .nav-links a.l { display: none; } }
+
+  /* ---------- первый экран ---------- */
+  .hero {
+    position: relative; height: 100svh; min-height: 560px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    text-align: center; overflow: hidden;
+  }
+  .hero { background: radial-gradient(120% 90% at 50% 20%, #FFF7EC 0%, #F7EBDD 55%, #EEDCC7 100%); }
+  #field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero::after { /* мягкий переход поля в фон страницы */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%;
+    background: linear-gradient(to bottom, rgba(245, 236, 224, 0), var(--bg));
+    pointer-events: none;
+  }
+  .hero-inner { position: relative; z-index: 2; margin-top: clamp(96px, 17vh, 170px); padding: 0 16px; }
+  .hero-inner::before { /* светлое облако под текстом, чтобы читался поверх поля */
+    content: ""; position: absolute; inset: -10% -6% -14%; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255, 247, 236, .92), rgba(255, 247, 236, .6) 55%, rgba(255, 247, 236, 0));
+  }
+  .hero h1 {
+    font-family: var(--wide); font-weight: 800;
+    font-size: clamp(34px, 9.4vw, 148px);
+    line-height: .95; letter-spacing: -.045em;
+    color: var(--text);
+    text-shadow: 0 2px 0 rgba(255, 248, 238, .6), 0 18px 40px rgba(122, 72, 40, .22);
+    white-space: nowrap;
+    will-change: transform;
+  }
+  .hero h1 .ch { display: inline-block; }
+  .hero h1 .sp { display: inline-block; width: .28em; }
+  .hero p {
+    margin: 18px auto 0; max-width: 34ch;
+    font-size: clamp(14px, 1.6vw, 17px); color: var(--muted); font-weight: 500;
+  }
+  .open-now {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 18px;
+    padding: 8px 14px; border-radius: 999px; background: rgba(255, 248, 238, .75);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 13px; font-weight: 600; color: var(--muted);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #4F8A3C; box-shadow: 0 0 0 0 rgba(79, 138, 60, .5); animation: pulse 2.4s infinite; }
+  .dot.off { background: #B4876A; animation: none; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(79, 138, 60, 0); } 100% { box-shadow: 0 0 0 0 rgba(79, 138, 60, 0); } }
+  .down {
+    display: grid; place-items: center; width: 48px; height: 48px; margin: 26px auto 0;
+    border-radius: 50%; background: var(--cream); box-shadow: inset 0 0 0 1px var(--line), 0 8px 20px -10px rgba(42, 27, 18, .4);
+    transition: transform .35s var(--ease);
+  }
+  .down:hover { transform: translateY(3px); }
+  .down svg { animation: bob 2.2s var(--ease) infinite; }
+  @keyframes bob { 50% { transform: translateY(3px); } }
+
+  /* ---------- секции ---------- */
+  section.block { padding: clamp(72px, 12vw, 140px) clamp(16px, 5vw, 64px); max-width: 1240px; margin: 0 auto; }
+  .h2 {
+    font-family: var(--wide); font-weight: 800; letter-spacing: -.04em; line-height: 1;
+    font-size: clamp(36px, 7vw, 88px);
+  }
+  .h2 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+  .h2 .w > span { display: inline-block; }
+  .center { text-align: center; }
+  .head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .lead { color: var(--muted); max-width: 36ch; font-size: 15px; }
+
+  /* карточки «что у нас есть» */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 2vw, 20px); margin-top: clamp(36px, 6vw, 56px); }
+  @media (max-width: 860px) { .cards { grid-template-columns: 1fr; } }
+  .card {
+    position: relative; background: var(--card); border-radius: 22px; padding: 14px 14px 20px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+  }
+  .card:hover { transform: translateY(-6px); box-shadow: inset 0 0 0 1px #D8C3A8, 0 28px 50px -30px rgba(90, 50, 25, .45); }
+  .fan { position: relative; height: 210px; border-radius: 16px; background: linear-gradient(160deg, #EBD9C3, #E3CDB2); overflow: hidden; }
+  .mini {
+    position: absolute; top: 50%; left: 50%; width: 46%; aspect-ratio: 3 / 4;
+    border-radius: 14px; background: var(--cream);
+    box-shadow: 0 14px 28px -14px rgba(70, 38, 18, .55);
+    display: grid; place-items: center; overflow: hidden;
+    transition: transform .6s var(--ease);
+  }
+  .mini svg { width: 82%; height: auto; }
+  .mini:nth-child(1) { transform: translate(-50%, -50%) translateX(-42%) rotate(-11deg) scale(.88); background: #F6E4D0; }
+  .mini:nth-child(2) { transform: translate(-50%, -50%); z-index: 2; }
+  .mini:nth-child(3) { transform: translate(-50%, -50%) translateX(42%) rotate(11deg) scale(.88); background: #EFDCC8; }
+  .card:hover .mini:nth-child(1) { transform: translate(-50%, -50%) translateX(-60%) rotate(-16deg) scale(.9); }
+  .card:hover .mini:nth-child(2) { transform: translate(-50%, -54%) scale(1.04); }
+  .card:hover .mini:nth-child(3) { transform: translate(-50%, -50%) translateX(60%) rotate(16deg) scale(.9); }
+  .card .tag { margin-top: 18px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--faint); }
+  .card h3 { font-family: var(--wide); font-weight: 700; font-size: 22px; letter-spacing: -.03em; margin-top: 6px; }
+  .card p { color: var(--muted); font-size: 14px; margin-top: 8px; padding-right: 54px; }
+  .card .go {
+    position: absolute; right: 16px; bottom: 18px; width: 44px; height: 44px; border-radius: 50%;
+    display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--line); background: var(--cream);
+    transition: background .35s var(--ease), color .35s var(--ease), transform .35s var(--ease);
+  }
+  .card:hover .go { background: var(--text); color: var(--cream); transform: rotate(-45deg); }
+
+  /* пар над чашкой */
+  .steam path { stroke-dasharray: 26; animation: steam 3s ease-in-out infinite; }
+  .steam path:nth-child(2) { animation-delay: .6s; }
+  .steam path:nth-child(3) { animation-delay: 1.2s; }
+  @keyframes steam { 0% { stroke-dashoffset: 26; opacity: 0; } 40% { opacity: .9; } 100% { stroke-dashoffset: -26; opacity: 0; } }
+
+  /* меню-таблица */
+  .menu { margin-top: clamp(30px, 5vw, 48px); border-top: 1px solid var(--line); }
+  .row {
+    position: relative; display: grid; grid-template-columns: 1.1fr 2fr auto auto; align-items: center; gap: 20px;
+    padding: 20px 12px; border-bottom: 1px solid var(--line); border-radius: 4px;
+    transition: padding .45s var(--ease);
+  }
+  .row::before {
+    content: ""; position: absolute; inset: 0; background: var(--card); border-radius: 14px;
+    transform: scaleY(.6); opacity: 0; transition: transform .45s var(--ease), opacity .45s var(--ease); z-index: -1;
+  }
+  .row:hover { padding-left: 22px; padding-right: 22px; }
+  .row:hover::before { transform: scaleY(1); opacity: 1; }
+  .row .name { font-family: var(--wide); font-weight: 700; font-size: clamp(15px, 1.8vw, 19px); letter-spacing: -.02em; }
+  .row .desc { color: var(--muted); font-size: 14px; }
+  .row .price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .row .order {
+    font-size: 13px; font-weight: 700; color: var(--accent); min-height: 44px; padding: 0 4px;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .row .order span { transition: transform .35s var(--ease); display: inline-block; }
+  .row:hover .order span { transform: translateX(4px); }
+  @media (max-width: 720px) {
+    .row { grid-template-columns: 1fr auto; gap: 4px 12px; padding: 16px 4px; }
+    .row .desc { grid-column: 1 / -1; grid-row: 2; }
+    .row .order { grid-column: 1 / -1; grid-row: 3; justify-self: start; min-height: 36px; padding: 0; }
+  }
+
+  /* шаги */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 3vw, 36px); margin-top: clamp(30px, 5vw, 48px); }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; } }
+  .step { padding-top: 16px; border-top: 1px solid var(--line); position: relative; cursor: default; }
+  .step::before {
+    content: ""; position: absolute; top: -1px; left: 0; height: 2px; width: 100%;
+    background: var(--text); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease);
+  }
+  .step:hover::before, .step.on::before { transform: scaleX(1); }
+  .step .num {
+    font-family: var(--wide); font-weight: 800; font-size: clamp(32px, 4.2vw, 48px); letter-spacing: -.04em; line-height: 1;
+    display: inline-block; transform-origin: left bottom; transition: transform .5s var(--ease), color .5s var(--ease);
+    color: var(--faint);
+  }
+  .step:hover .num, .step.on .num { transform: scale(1.18); color: var(--text); }
+  .step h4 { font-size: 15px; font-weight: 700; margin-top: 14px; }
+  .step p { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 36px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .chips span { display: inline-flex; align-items: center; gap: 8px; }
+  .chips span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  /* финал */
+  .final { text-align: center; padding-top: clamp(90px, 14vw, 170px); padding-bottom: clamp(90px, 12vw, 150px); }
+  .final .lead { margin: 18px auto 0; }
+  .final .btns { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .cup-float { width: 92px; margin: 0 auto 18px; display: block; }
+  footer { text-align: center; padding: 0 16px calc(28px + env(safe-area-inset-bottom)); font-size: 12px; color: var(--faint); }
+  footer b { font-family: var(--wide); color: var(--text); font-weight: 700; }
+
+  /* ---------- окно заказа ---------- */
+  .sheet-bg {
+    position: fixed; inset: 0; z-index: 40; background: rgba(42, 27, 18, .38);
+    opacity: 0; pointer-events: none; transition: opacity .35s var(--ease);
+  }
+  .sheet-bg.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: fixed; z-index: 41; left: 50%; bottom: 0; width: min(520px, 100%);
+    transform: translate(-50%, 104%);
+    background: var(--cream); border-radius: 26px 26px 0 0;
+    padding: 10px 22px calc(24px + env(safe-area-inset-bottom));
+    box-shadow: 0 -20px 60px -20px rgba(42, 27, 18, .45);
+    transition: transform .5s var(--ease);
+    max-height: 92svh; overflow-y: auto;
+  }
+  @media (min-width: 700px) {
+    .sheet { bottom: 50%; border-radius: 26px; transform: translate(-50%, 60%) scale(.96); opacity: 0; transition: transform .45s var(--ease), opacity .3s var(--ease); pointer-events: none; }
+    .sheet.open { opacity: 1; pointer-events: auto; }
+  }
+  .sheet.open { transform: translate(-50%, 0); }
+  @media (min-width: 700px) { .sheet.open { transform: translate(-50%, 50%); } }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 14px; }
+  .sheet h3 { font-family: var(--wide); font-size: 24px; letter-spacing: -.03em; }
+  .sheet .x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+  .sheet .x:hover { background: var(--bg-2); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-2); border-radius: 14px; padding: 4px; margin-top: 16px; position: relative; }
+  .seg button { min-height: 40px; border-radius: 10px; font-weight: 700; font-size: 14px; position: relative; z-index: 1; color: var(--muted); transition: color .3s; }
+  .seg button[aria-pressed="true"] { color: var(--text); }
+  .seg .knob { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); background: var(--cream); border-radius: 10px; box-shadow: 0 2px 8px -2px rgba(42, 27, 18, .25); transition: transform .4s var(--ease); }
+  .seg.r .knob { transform: translateX(100%); }
+  .field { margin-top: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .field input, .field select, .field textarea {
+    width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
+    background: #fff; font: inherit; font-size: 16px; color: var(--text);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field textarea { min-height: 72px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .field .err { color: #A3341C; font-size: 13px; margin-top: 4px; display: none; }
+  .field.bad input { border-color: #A3341C; }
+  .field.bad .err { display: block; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .two .field { min-width: 0; }
+  .sheet .pill { width: 100%; margin-top: 18px; min-height: 52px; font-size: 15px; }
+  .done { text-align: center; padding: 18px 0 6px; display: none; }
+  .done.show { display: block; }
+  .done p { color: var(--muted); margin-top: 8px; }
+  .done small { display: block; color: var(--faint); margin-top: 12px; font-size: 12px; }
+
+  /* ---------- скрытие до анимации ---------- */
+  .anim [data-r] { opacity: 0; }
+  .anim .hero h1 .ch, .anim .hero-sub { opacity: 0; }
+  .anim .h2 .w > span { transform: translateY(105%); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#top">made by ramil</a>
+  <nav class="nav-links" aria-label="Разделы">
+    <a class="l" href="#what">Меню</a>
+    <a class="l" href="#prices">Цены</a>
+    <a class="l" href="#how">Как заказать</a>
+    <button class="pill" data-open="table">Забронировать</button>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" aria-label="Кофейня made by ramil">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <h1 id="title" aria-label="made by ramil">made by ramil</h1>
+      <p class="hero-sub">Маленькая кофейня у дома. Варим кофе руками, выпечку ставим в духовку к восьми утра.</p>
+      <div class="hero-sub"><span class="open-now"><i class="dot" id="dot"></i><span id="openText">открыто до 22:00</span></span></div>
+      <a class="down hero-sub" href="#what" aria-label="Листать вниз">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="block" id="what">
+    <h2 class="h2 center" data-split>что у нас есть</h2>
+    <div class="cards">
+      <article class="card" data-r>
+        <div class="fan" aria-hidden="true">
+          <div class="mini" data-ill="iced"></div>
+          <div class="mini" data-ill="latte"></div>
+          <div class="mini" data-ill="espresso"></div>
+        </div>
+        <div class="tag">12 напитков · своя обжарка</div>
+        <h3>Кофе</h3>
+        <p>Эспрессо, капучино, раф и фильтр. Зерно обжариваем сами раз в неделю.</p>
+        <a class="go" href="#prices" aria-label="Цены на кофе"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </article>
+      <article class="card" data-r>
+        <div class="fan" aria-hidden="true">
+          <div class="mini" data-ill="bun"></div>
+          <div class="mini" data-ill="croissant"></div>
+          <div class="mini" data-ill="cake"></div>
+        </div>
+        <div class="tag">печём к 8 утра</div>
+        <h3>Выпечка</h3>
+        <p>Круассаны, синнабоны и банановый хлеб. К обеду обычно всё разбирают.</p>
+        <a class="go" href="#prices" aria-label="Цены на выпечку"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </article>
+      <article class="card" data-r>
+        <div class="fan" aria-hidden="true">
+          <div class="mini" data-ill="toast"></div>
+          <div class="mini" data-ill="syrniki"></div>
+          <div class="mini" data-ill="cocoa"></div>
+        </div>
+        <div class="tag">до 13:00</div>
+        <h3>Завтраки</h3>
+        <p>Сырники, тосты с авокадо и каша на кокосовом молоке.</p>
+        <a class="go" href="#prices" aria-label="Цены на завтраки"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="prices">
+    <div class="head-row">
+      <h2 class="h2" data-split>сколько стоит</h2>
+      <p class="lead" data-r>Цены на зиму 2026. Растительное молоко или сироп +50 ₽.</p>
+    </div>
+    <div class="menu" id="menu"></div>
+  </section>
+
+  <section class="block" id="how">
+    <h2 class="h2" data-split>как заказать</h2>
+    <div class="steps">
+      <div class="step" data-r><span class="num">01</span><h4>Выбираете</h4><p>Смотрите меню здесь или у кассы, там же доска с сезонными напитками.</p></div>
+      <div class="step" data-r><span class="num">02</span><h4>Пишете нам</h4><p>Заказ с собой или столик через кнопку «Забронировать». Хватит имени и времени.</p></div>
+      <div class="step" data-r><span class="num">03</span><h4>Готовим</h4><p>Кофе к вашему приходу, завтрак около пятнадцати минут.</p></div>
+      <div class="step" data-r><span class="num">04</span><h4>Забираете</h4><p>Стакан ждёт на полке у входа, на нём ваше имя.</p></div>
+    </div>
+    <div class="chips" data-r>
+      <span>каждый день 8:00–22:00</span>
+      <span>Wi-Fi без пароля</span>
+      <span>можно с собакой</span>
+      <span>ул. Липовая, 12</span>
+    </div>
+  </section>
+
+  <section class="block final" id="visit">
+    <svg class="cup-float" data-r viewBox="0 0 120 120" aria-hidden="true" id="bigCup"></svg>
+    <h2 class="h2" data-split>заглянете?</h2>
+    <p class="lead" data-r>Забронируйте столик или закажите с собой. Сварим как раз к вашему приходу.</p>
+    <div class="btns" data-r>
+      <button class="pill" data-open="table">Забронировать столик</button>
+      <button class="pill light" data-open="togo">Заказать с собой</button>
+    </div>
+  </section>
+</main>
+
+<footer>сайт сделал <b>made by ramil</b></footer>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="grab"></div>
+  <button class="x" id="sheetClose" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <form id="form" novalidate>
+    <h3 id="sheetTitle">Бронь</h3>
+    <div class="seg" id="seg">
+      <span class="knob"></span>
+      <button type="button" data-mode="table" aria-pressed="true">Столик</button>
+      <button type="button" data-mode="togo" aria-pressed="false">С собой</button>
+    </div>
+    <div class="field" id="fName">
+      <label for="name">Как вас зовут</label>
+      <input id="name" name="name" autocomplete="given-name" placeholder="Например, Аня">
+      <div class="err">Напишите имя, чтобы мы подписали заказ</div>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="time">Во сколько</label>
+        <select id="time" name="time"></select>
+      </div>
+      <div class="field" id="guestsField">
+        <label for="guests">Сколько гостей</label>
+        <select id="guests" name="guests">
+          <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5–6</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="note">Что приготовить</label>
+      <textarea id="note" name="note" placeholder="Капучино на овсяном, круассан"></textarea>
+    </div>
+    <button class="pill" type="submit" id="submitBtn">Забронировать</button>
+  </form>
+  <div class="done" id="done" aria-live="polite">
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#F1D9C3"/><path id="tick" d="M20 33l8 8 16-17" fill="none" stroke="#2A1B12" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h3 id="doneTitle">Ждём вас</h3>
+    <p id="doneText"></p>
+    <small>Кофейня выдуманная, так что заявка никуда не ушла.</small>
+    <button class="pill light" type="button" id="doneClose" style="margin-top:18px">Хорошо</button>
+  </div>
+</div>
+
+<script type="module">
+/* ===================== данные ===================== */
+const MENU = [
+  ['эспрессо', '30 мл, плотный, с шоколадной горчинкой', 150],
+  ['капучино', '250 мл, молоко взбиваем до бархата', 220],
+  ['раф «ваниль»', 'сливки, натуральная ваниль, немного сахара', 290],
+  ['фильтр дня', 'зерно меняется каждую неделю, спросите у бариста', 200],
+  ['какао с зефиром', 'для тех, кто не пьёт кофе', 240],
+  ['круассан', 'на сливочном масле, хрустит', 180],
+  ['синнабон', 'с корицей и сливочным кремом', 210],
+  ['сырники', 'три штуки, сметана и ягоды', 320],
+];
+
+/* ===================== иллюстрации ===================== */
+const ink = '#2A1B12';
+const steam = `<g class="steam" fill="none" stroke="#B89478" stroke-width="2.5" stroke-linecap="round"><path d="M48 30c-4-5 4-8 0-14"/><path d="M60 28c-4-5 4-8 0-14"/><path d="M72 30c-4-5 4-8 0-14"/></g>`;
+const ILL = {
+  latte: `<svg viewBox="0 0 120 120">${steam}<ellipse cx="60" cy="98" rx="44" ry="8" fill="#E7D3BC"/><path d="M28 52h64v16a32 32 0 0 1-64 0z" fill="#fff" stroke="${ink}" stroke-width="2.5"/><path d="M92 58a11 11 0 0 1 0 22" fill="none" stroke="${ink}" stroke-width="2.5"/><ellipse cx="60" cy="52" rx="32" ry="7" fill="#A86E45" stroke="${ink}" stroke-width="2.5"/><path d="M60 57c-7-4-9-7-6-9 2-1 4 0 6 2 2-2 4-3 6-2 3 2 1 5-6 9z" fill="#F7E7D4"/></svg>`,
+  espresso: `<svg viewBox="0 0 120 120">${steam}<ellipse cx="60" cy="96" rx="34" ry="7" fill="#E7D3BC"/><path d="M38 58h44v10a22 22 0 0 1-44 0z" fill="#9A4A22" stroke="${ink}" stroke-width="2.5"/><path d="M82 62a8 8 0 0 1 0 14" fill="none" stroke="${ink}" stroke-width="2.5"/><ellipse cx="60" cy="58" rx="22" ry="5" fill="#5A2D16" stroke="${ink}" stroke-width="2.5"/></svg>`,
+  iced: `<svg viewBox="0 0 120 120"><path d="M70 10l-6 34" stroke="#9A4A22" stroke-width="5" stroke-linecap="round"/><path d="M36 40h48l-6 60H42z" fill="#fff" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/><path d="M39 62h42l-4 38H43z" fill="#C79A72"/><path d="M38 50h44l-1 12H39z" fill="#F4E6D4"/><rect x="46" y="66" width="12" height="12" rx="2" fill="#fff" opacity=".8" transform="rotate(-12 52 72)"/><rect x="62" y="74" width="11" height="11" rx="2" fill="#fff" opacity=".75" transform="rotate(10 67 79)"/></svg>`,
+  croissant: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="92" rx="40" ry="7" fill="#E7D3BC"/><path d="M18 74c6-26 26-38 42-38s36 12 42 38c-8 4-16 2-22-4-6 6-14 8-20 8s-14-2-20-8c-6 6-14 8-22 4z" fill="#E3A85E" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/><path d="M42 44c4 10 4 24 0 34M60 38v40M78 44c-4 10-4 24 0 34" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" opacity=".55"/></svg>`,
+  bun: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="94" rx="40" ry="7" fill="#E7D3BC"/><path d="M22 76c0-22 17-38 38-38s38 16 38 38z" fill="#D99A5B" stroke="${ink}" stroke-width="2.5"/><path d="M60 58c8 0 12 5 10 10s-10 6-14 2-2-10 6-10c10 0 18 6 18 14" fill="none" stroke="#7A3F1D" stroke-width="3" stroke-linecap="round"/><path d="M26 62c10 6 24 2 34-6 10 8 24 12 34 6" fill="none" stroke="#FFF4E6" stroke-width="5" stroke-linecap="round"/></svg>`,
+  cake: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="96" rx="40" ry="7" fill="#E7D3BC"/><path d="M24 88V60l66-22v50z" fill="#F4E2C9" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 72l66-12" stroke="#9A4A22" stroke-width="6"/><path d="M24 60l66-22" fill="none" stroke="${ink}" stroke-width="2.5"/><circle cx="62" cy="40" r="7" fill="#C8463A" stroke="${ink}" stroke-width="2.5"/></svg>`,
+  toast: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="96" rx="42" ry="7" fill="#E7D3BC"/><path d="M28 88V50c-6-2-8-14 4-18 10-4 18 2 28 0s18-4 28 0c12 4 10 16 4 18v38z" fill="#E0AF72" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="60" cy="66" rx="20" ry="14" fill="#9DBB6A" stroke="${ink}" stroke-width="2"/><circle cx="60" cy="66" r="7" fill="#7A4A2A"/></svg>`,
+  syrniki: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="86" rx="48" ry="14" fill="#fff" stroke="${ink}" stroke-width="2.5"/><ellipse cx="44" cy="76" rx="16" ry="8" fill="#E9B36E" stroke="${ink}" stroke-width="2.5"/><ellipse cx="74" cy="76" rx="16" ry="8" fill="#E9B36E" stroke="${ink}" stroke-width="2.5"/><ellipse cx="59" cy="64" rx="16" ry="8" fill="#F0BF7C" stroke="${ink}" stroke-width="2.5"/><circle cx="54" cy="56" r="4" fill="#B03A48"/><circle cx="63" cy="55" r="3.5" fill="#4A3A78"/><path d="M50 60c6 3 14 2 18-2" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`,
+  cocoa: `<svg viewBox="0 0 120 120">${steam}<ellipse cx="60" cy="98" rx="40" ry="7" fill="#E7D3BC"/><path d="M32 46h56l-4 44a10 10 0 0 1-10 8H46a10 10 0 0 1-10-8z" fill="#C8463A" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="60" cy="46" rx="28" ry="6" fill="#6B3A22" stroke="${ink}" stroke-width="2.5"/><rect x="46" y="38" width="10" height="9" rx="3" fill="#FFF4F2" stroke="${ink}" stroke-width="1.5"/><rect x="60" y="36" width="10" height="9" rx="3" fill="#FFE1E6" stroke="${ink}" stroke-width="1.5"/></svg>`,
+};
+document.querySelectorAll('[data-ill]').forEach(el => { el.innerHTML = ILL[el.dataset.ill]; });
+document.getElementById('bigCup').outerHTML = ILL.latte.replace('<svg ', '<svg class="cup-float" data-r id="bigCup" aria-hidden="true" ');
+
+/* ===================== меню ===================== */
+const menuEl = document.getElementById('menu');
+menuEl.innerHTML = MENU.map(([n, d, p]) => `
+  <div class="row" data-r>
+    <div class="name">${n}</div>
+    <div class="desc">${d}</div>
+    <div class="price">${p} ₽</div>
+    <button class="order" data-open="togo" data-item="${n}">заказать <span>→</span></button>
+  </div>`).join('');
+
+/* ===================== открыто ли сейчас ===================== */
+(function () {
+  const h = new Date().getHours() + new Date().getMinutes() / 60;
+  const open = h >= 8 && h < 22;
+  document.getElementById('dot').classList.toggle('off', !open);
+  document.getElementById('openText').textContent = open ? 'сейчас открыто, до 22:00' : 'сейчас закрыто, откроемся в 8:00';
+})();
+
+/* ===================== шапка ===================== */
+const nav = document.getElementById('nav');
+const onScrollNav = () => nav.classList.toggle('solid', scrollY > 40);
+addEventListener('scroll', onScrollNav, { passive: true }); onScrollNav();
+
+/* ===================== разбивка заголовков ===================== */
+const title = document.getElementById('title');
+title.innerHTML = [...title.textContent].map(c => c === ' ' ? '<span class="sp"></span>' : `<span class="ch" aria-hidden="true">${c}</span>`).join('');
+document.querySelectorAll('[data-split]').forEach(h => {
+  h.setAttribute('aria-label', h.textContent);
+  h.innerHTML = h.textContent.split(' ').map(w => `<span class="w" aria-hidden="true"><span>${w}</span></span>`).join(' ');
+});
+
+/* ===================== поле зёрен и цветов ===================== */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv = document.getElementById('field');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+
+function sprite(draw, size) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  g.translate(size / 2, size / 2);
+  draw(g, size);
+  return c;
+}
+function blossom(petal, center) {
+  return sprite((g, s) => {
+    const r = s * 0.22;
+    g.fillStyle = petal;
+    for (let i = 0; i < 5; i++) {
+      g.save(); g.rotate(i * Math.PI * 2 / 5);
+      g.beginPath(); g.ellipse(0, -r, r * 0.62, r * 0.95, 0, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+    g.fillStyle = center; g.beginPath(); g.arc(0, 0, r * 0.38, 0, Math.PI * 2); g.fill();
+  }, 64);
+}
+function bean(body, line) {
+  return sprite((g, s) => {
+    const rx = s * 0.26, ry = s * 0.36;
+    g.fillStyle = body; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = line; g.lineWidth = s * 0.05; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(0, -ry * 0.8); g.bezierCurveTo(rx * 0.5, -ry * 0.3, -rx * 0.5, ry * 0.3, 0, ry * 0.8); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.ellipse(-rx * 0.35, -ry * 0.3, rx * 0.25, ry * 0.4, -0.3, 0, Math.PI * 2); g.fill();
+  }, 64);
+}
+function leaf(col) {
+  return sprite((g, s) => {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(0, -s * 0.38); g.quadraticCurveTo(s * 0.26, 0, 0, s * 0.38); g.quadraticCurveTo(-s * 0.26, 0, 0, -s * 0.38); g.fill();
+  }, 64);
+}
+const SPRITES = [
+  { s: blossom('#FFFFFF', '#F2C86B'), w: 22 },
+  { s: blossom('#FFF4E8', '#E9A85A'), w: 18 },
+  { s: blossom('#F7D9D2', '#E9A85A'), w: 10 },
+  { s: blossom('#F3E1C7', '#C9853F'), w: 10 },
+  { s: bean('#6B3A1F', '#2E170A'), w: 16 },
+  { s: bean('#8A4E28', '#3A1D0C'), w: 10 },
+  { s: leaf('#9DB08A'), w: 8 },
+  { s: leaf('#B9C6A3'), w: 6 },
+];
+const totalW = SPRITES.reduce((a, b) => a + b.w, 0);
+function pickSprite() { let r = Math.random() * totalW; for (const sp of SPRITES) { if ((r -= sp.w) < 0) return sp.s; } return SPRITES[0].s; }
+
+let P = [];
+const ZMAX = 14, ZMIN = 1.3;
+function makeParticles() {
+  const n = Math.round(Math.min(650, Math.max(260, W * H / 2200)));
+  P = Array.from({ length: n }, () => ({
+    x: (Math.random() * 2 - 1) * 9,
+    z: ZMIN + Math.random() * (ZMAX - ZMIN),
+    yo: (Math.random() - 0.5) * 0.35,
+    rot: Math.random() * Math.PI * 2,
+    vr: (Math.random() - 0.5) * 0.8,
+    size: 0.55 + Math.random() * 0.7,
+    sp: pickSprite(),
+    lift: Math.random(),
+  }));
+  P.sort((a, b) => b.z - a.z);   // дальние рисуем первыми; порядок дальше держится сам
+}
+function resize() {
+  W = cv.clientWidth; H = cv.clientHeight;
+  // не больше ~1 млн пикселей на холсте: цветы мягкие, а кадров заметно больше
+  DPR = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(1.0e6 / (W * H)));
+  cv.width = W * DPR; cv.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.imageSmoothingQuality = 'low';
+  makeParticles();
+}
+addEventListener('resize', resize);
+addEventListener('pointermove', e => { mouse.tx = (e.clientX / innerWidth - 0.5); mouse.ty = (e.clientY / innerHeight - 0.5); }, { passive: true });
+
+let intro = reduce ? 1 : 0;           // 0 → 1 при появлении поля (Anime.js)
+const introState = { v: intro };
+let last = performance.now(), t = 0, heroVisible = true;
+new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; }).observe(cv);
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (heroVisible) {
+    t += reduce ? 0 : dt;
+    mouse.x += (mouse.tx - mouse.x) * 0.05; mouse.y += (mouse.ty - mouse.y) * 0.05;
+    const scrollP = Math.min(1, scrollY / (H || 1));
+    const k = introState.v;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    const unit = Math.max(10, Math.min(W, H) * 0.022); // базовый размер цветка
+    const cx = W / 2 - mouse.x * 40;
+    const horizon = H * (0.56 - scrollP * 0.4) + mouse.y * 16;
+    const ground = 1.35 + (1 - k) * 2.5;             // при старте поле «поднимается» снизу
+
+    const fade = k * (1 - scrollP * 0.6);
+    const waveT1 = t * 0.9, waveT2 = t * 0.7, swayT = t * 0.6;
+    let wrapped = 0;
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i];
+      if (!reduce) {
+        p.z -= dt * 0.55;
+        p.rot += p.vr * dt;
+        if (p.z < ZMIN) { p.z = ZMAX; p.x = (Math.random() * 2 - 1) * 9; wrapped++; continue; }
+      }
+      const wave = Math.sin(p.x * 0.55 + waveT1) * 0.22 + Math.cos(p.z * 0.45 - waveT2) * 0.25;
+      const rise = scrollP * scrollP * (2.2 + p.lift * 3.5);         // при скролле лепестки взлетают
+      const y = ground + wave + p.yo - rise;
+      const s = 4 / p.z;                               // перспектива
+      const sx = cx + p.x * W * 0.11 * s + Math.sin(swayT + p.lift * 6) * 4;
+      const sy = horizon + y * H * 0.09 * s;
+      const size = p.size * unit * s;
+      if (size < 1 || sx < -size || sx > W + size || sy < -size || sy > H + size) continue;
+      const a = Math.min(1, (1 - (p.z - ZMIN) / (ZMAX - ZMIN)) * 1.6) * fade;
+      if (a < 0.03) continue;
+      ctx.globalAlpha = a;
+      const c = Math.cos(p.rot) * DPR, sn = Math.sin(p.rot) * DPR;
+      ctx.setTransform(c, sn, -sn, c, sx * DPR, sy * DPR);
+      ctx.drawImage(p.sp, -size, -size, size * 2, size * 2);
+    }
+    // перекинутые в даль частицы ставим в начало списка, чтобы рисовались первыми
+    if (wrapped) { const near = P.filter(p => p.z === ZMAX); P = near.concat(P.filter(p => p.z !== ZMAX)); }
+    ctx.globalAlpha = 1;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    // дымка у горизонта
+    const haze = ctx.createLinearGradient(0, horizon - 60, 0, horizon + 90);
+    haze.addColorStop(0, 'rgba(247,235,221,0)'); haze.addColorStop(0.5, 'rgba(247,235,221,.85)'); haze.addColorStop(1, 'rgba(247,235,221,0)');
+    ctx.fillStyle = haze; ctx.fillRect(0, horizon - 60, W, 150);
+  }
+  requestAnimationFrame(frame);
+}
+resize();
+requestAnimationFrame(frame);
+
+/* ===================== окно брони ===================== */
+const sheet = document.getElementById('sheet'), bg = document.getElementById('sheetBg');
+const form = document.getElementById('form'), done = document.getElementById('done');
+const seg = document.getElementById('seg');
+let mode = 'table', lastFocus = null;
+const timeSel = document.getElementById('time');
+(function fillTimes() {
+  const now = new Date(); let m = now.getHours() * 60 + now.getMinutes() + 20;
+  m = Math.ceil(m / 15) * 15; if (m < 8 * 60) m = 8 * 60;
+  const opts = [];
+  for (let x = m; x <= 21 * 60 + 30 && opts.length < 24; x += 15) opts.push(`${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`);
+  if (!opts.length) for (let x = 8 * 60; x <= 12 * 60; x += 15) opts.push(`завтра ${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`);
+  timeSel.innerHTML = opts.map(o => `<option>${o}</option>`).join('');
+})();
+function setMode(m) {
+  mode = m;
+  seg.classList.toggle('r', m === 'togo');
+  seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  document.getElementById('sheetTitle').textContent = m === 'table' ? 'Бронь столика' : 'Заказ с собой';
+  document.getElementById('submitBtn').textContent = m === 'table' ? 'Забронировать' : 'Заказать';
+  document.getElementById('guestsField').style.display = m === 'table' ? '' : 'none';
+}
+seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.mode); });
+function openSheet(m, item) {
+  lastFocus = document.activeElement;
+  form.style.display = ''; done.classList.remove('show');
+  setMode(m);
+  if (item) document.getElementById('note').value = item;
+  sheet.classList.add('open'); bg.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('name').focus({ preventScroll: true }), 350);
+}
+function closeSheet() {
+  sheet.classList.remove('open'); bg.classList.remove('open');
+  document.body.style.overflow = '';
+  lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-open]');
+  if (b) openSheet(b.dataset.open, b.dataset.item);
+});
+bg.addEventListener('click', closeSheet);
+document.getElementById('sheetClose').addEventListener('click', closeSheet);
+document.getElementById('doneClose').addEventListener('click', closeSheet);
+addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet(); });
+const nameField = document.getElementById('fName'), nameInput = document.getElementById('name');
+nameInput.addEventListener('blur', () => nameField.classList.toggle('bad', !nameInput.value.trim()));
+nameInput.addEventListener('input', () => nameInput.value.trim() && nameField.classList.remove('bad'));
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const name = nameInput.value.trim();
+  if (!name) { nameField.classList.add('bad'); nameInput.focus(); return; }
+  const time = timeSel.value;
+  document.getElementById('doneTitle').textContent = mode === 'table' ? `${name}, столик ваш` : `${name}, заказ принят`;
+  document.getElementById('doneText').textContent = mode === 'table'
+    ? `Ждём вас в ${time}, гостей: ${document.getElementById('guests').value}.`
+    : `Всё будет готово к ${time}, ищите стакан со своим именем на полке у входа.`;
+  form.style.display = 'none'; done.classList.add('show');
+  window.__anime?.animate('#tick', { strokeDashoffset: [40, 0], duration: 700, ease: 'outExpo' });
+  document.getElementById('doneClose').focus({ preventScroll: true });
+});
+document.getElementById('tick').style.strokeDasharray = '40';
+
+/* ===================== Anime.js: появление и переходы ===================== */
+if (!reduce) {
+  try {
+    const A = await import('https://cdn.jsdelivr.net/npm/animejs@4/+esm');
+    const { animate, stagger, createTimeline } = A;
+    window.__anime = A; window.__animeReady = true;
+    document.documentElement.classList.add('anim');
+
+    // первый экран: поле вырастает, буквы проявляются из размытия
+    animate(introState, { v: [0, 1], duration: 2400, ease: 'outQuart' });
+    createTimeline({ defaults: { ease: 'outExpo' } })
+      .add('.hero h1 .ch', {
+        opacity: [0, 1],
+        y: ['0.5em', '0em'],
+        scale: [1.25, 1],
+        filter: ['blur(14px)', 'blur(0px)'],
+        duration: 1400,
+        delay: stagger(55, { from: 'center' }),
+      }, 350)
+      .add('.hero-sub', { opacity: [0, 1], y: [16, 0], duration: 900, delay: stagger(110) }, 1100);
+
+    // лёгкое «дыхание» заголовка от мыши
+    let raf = 0;
+    addEventListener('pointermove', e => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const dx = e.clientX / innerWidth - 0.5, dy = e.clientY / innerHeight - 0.5;
+        title.style.transform = `translate(${dx * -14}px, ${dy * -8}px)`;
+      });
+    }, { passive: true });
+    title.style.transition = 'transform .8s cubic-bezier(.22,1,.36,1)';
+
+    // секции при прокрутке
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        const el = e.target;
+        if (el.matches('[data-split]')) {
+          animate(el.querySelectorAll('.w > span'), { y: ['105%', '0%'], duration: 1100, delay: stagger(90), ease: 'outExpo' });
+        } else {
+          const siblings = [...el.parentElement.children].filter(c => c.hasAttribute('data-r'));
+          const i = Math.max(0, siblings.indexOf(el));
+          animate(el, {
+            opacity: [0, 1], y: [36, 0], scale: [0.98, 1],
+            duration: 1000, delay: Math.min(i, 8) * 80, ease: 'outExpo',
+          });
+          if (el.classList.contains('card')) {
+            animate(el.querySelectorAll('.mini svg'), {
+              opacity: [0, 1], y: [50, 0], rotate: [-8, 0], duration: 1300, delay: stagger(110, { start: 250 + i * 80 }), ease: 'outElastic(1, .7)',
+            });
+          }
+        }
+      }
+    }, { rootMargin: '0px 0px -12% 0px' });
+    document.querySelectorAll('[data-r], [data-split]').forEach(el => io.observe(el));
+
+    // шаги: номер подсвечивается по очереди, как в примере
+    const steps = [...document.querySelectorAll('.step')];
+    let si = 0, stepTimer = null;
+    const cycle = () => { steps.forEach((s, j) => s.classList.toggle('on', j === si)); si = (si + 1) % steps.length; };
+    new IntersectionObserver(([e]) => {
+      clearInterval(stepTimer);
+      if (e.isIntersecting) { cycle(); stepTimer = setInterval(cycle, 1600); }
+      else steps.forEach(s => s.classList.remove('on'));
+    }, { threshold: 0.4 }).observe(document.querySelector('.steps'));
+    steps.forEach(s => s.addEventListener('pointerenter', () => { clearInterval(stepTimer); steps.forEach(x => x.classList.toggle('on', x === s)); }));
+
+    // большая чашка в финале покачивается
+    animate('#bigCup', { y: [-6, 6], rotate: [-3, 3], duration: 2600, alternate: true, loop: true, ease: 'inOutSine' });
+
+    // кнопки «магнитятся» к курсору
+    document.querySelectorAll('.final .pill').forEach(b => {
+      b.addEventListener('pointermove', e => {
+        const r = b.getBoundingClientRect();
+        animate(b, { x: (e.clientX - r.left - r.width / 2) * 0.25, y: (e.clientY - r.top - r.height / 2) * 0.35, duration: 400, ease: 'outQuad' });
+      });
+      b.addEventListener('pointerleave', () => animate(b, { x: 0, y: 0, duration: 900, ease: 'outElastic(1, .5)' }));
+    });
+  } catch (err) {
+    console.warn('Anime.js не загрузился, показываю без анимаций', err);
+    document.documentElement.classList.remove('anim');
+    introState.v = 1;
+  }
+} else {
+  introState.v = 1;
+}
+</script>
+</body>
+</html>

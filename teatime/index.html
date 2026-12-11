@@ -142,7 +142,13 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .badge { font-size: 13px; font-weight: 800; padding: 6px 10px; border-radius: 999px; background: var(--soft); color: var(--muted); white-space: nowrap; }
 .badge--done { background: var(--accent-soft); color: var(--accent); }
 .badge--next { background: var(--accent); color: #fff; }
-.home__cta { margin-top: 24px; }
+.home__cta { margin-top: 16px; }
+.seg.seg--2 { grid-template-columns: 1fr 1fr; }
+.tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; font-size: 16px; }
+.tabs .i { width: 20px; height: 20px; }
+.tabs small { font-size: 13px; font-weight: 800; color: var(--muted); background: var(--soft); border-radius: 999px; padding: 2px 8px; }
+.tabs button[aria-pressed="true"] small { background: var(--accent-soft); color: var(--accent); }
+.tab-note { margin: 10px 4px 12px; font-size: 14px; color: var(--muted); font-weight: 600; }
 .hint { display: flex; gap: 12px; margin-top: 20px; padding: 14px 16px; border-radius: 18px; background: var(--accent-soft); color: #234F3F; font-size: 14px; font-weight: 600; }
 .hint .i { color: var(--accent); margin-top: 1px; }
 
@@ -165,6 +171,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 
 .phrase { margin-top: 12px; font-size: clamp(28px, 8vw, 36px); line-height: 1.22; font-weight: 800; letter-spacing: -.01em; }
 .word { display: inline-block; padding: 0 3px; margin: 0 -3px; border-radius: 10px; transition: background-color .15s ease, color .15s ease; cursor: pointer; }
+.phrase--word { font-size: clamp(34px, 11vw, 52px); overflow-wrap: anywhere; }
 .word.is-on { background: var(--accent-soft); color: var(--accent); }
 .word:active { background: var(--soft); }
 .phrase__help { margin-top: 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
@@ -313,6 +320,14 @@ select { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; bo
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="m21 3-9 18-2.5-7.5L2 11z"/><path d="M21 3 9.5 13.5"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5v-13z"/></symbol>
   <symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
 </svg>
 
@@ -331,19 +346,24 @@ select { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; bo
     <div class="card hello">
       <div>
         <h1 id="hello-title">Добрый день!</h1>
-        <p id="hello-sub">5–10 минут в день — и фразы сами начнут звучать.</p>
+        <p id="hello-sub">5–10 минут в день — и английский сам начнёт звучать.</p>
       </div>
       <div class="goal" role="img" aria-label="Цель на сегодня">
         <svg viewBox="0 0 84 84"><circle class="track" cx="42" cy="42" r="36"/><circle class="bar" id="goal-bar" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2"/></svg>
-        <div class="goal__txt"><b id="goal-num">0/5</b><span>фраз сегодня</span></div>
+        <div class="goal__txt"><b id="goal-num">0/8</b><span>за сегодня</span></div>
       </div>
       <div class="streak"><svg class="i"><use href="#i-leaf"/></svg><span id="streak-txt">Начните сегодня — первая чашка всегда самая приятная.</span></div>
     </div>
 
-    <h2 class="section-title">Уроки</h2>
-    <div class="lessons" id="lessons"></div>
-
     <button class="btn btn--primary btn--block home__cta" type="button" id="home-cta">Начать урок</button>
+
+    <h2 class="section-title">Уроки</h2>
+    <div class="seg seg--2 tabs" role="group" aria-label="Что учим">
+      <button type="button" data-tab="phrases" aria-pressed="true"><svg class="i"><use href="#i-chat"/></svg>Фразы <small id="tab-n-phrases"></small></button>
+      <button type="button" data-tab="words" aria-pressed="false"><svg class="i"><use href="#i-book"/></svg>Слова <small id="tab-n-words"></small></button>
+    </div>
+    <p class="tab-note" id="tab-note"></p>
+    <div class="lessons" id="lessons"></div>
 
     <p class="hint"><svg class="i"><use href="#i-head"/></svg><span>Лучше всего — в наушниках: послушайте фразу, сразу повторите вслух, как эхо. Нажмите на любое слово, чтобы услышать его отдельно.</span></p>
   </section>
@@ -366,7 +386,7 @@ select { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; bo
         <p class="phrase" id="phrase" lang="en"></p>
         <button type="button" class="ru-read" id="ru-read" data-act="slow" aria-label="Послушать медленно"></button>
         <p class="translation" id="translation"></p>
-        <p class="phrase__help">Нажмите на слово, чтобы услышать его отдельно</p>
+        <p class="phrase__help" id="phrase-help">Нажмите на слово, чтобы услышать его отдельно</p>
       </article>
 
       <div class="controls">
@@ -486,70 +506,553 @@ select { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; bo
 
 /* =========================================================
    1. ДАННЫЕ УРОКОВ
-   Каждая фраза: текст, примерное американское звучание
-   русскими буквами, перевод и простая подсказка без лингвистической зауми.
+   Два вида уроков: kind 'phrases' — живые бытовые фразы, kind 'words' — отдельные слова.
+   У каждого элемента: текст, примерное американское звучание русскими буквами
+   (знак ударения — над гласной), перевод и простая подсказка без лингвистической зауми.
    ========================================================= */
 const LESSONS = [
-  {
-    id: 'cafe', title: 'В кафе', level: 'A1', icon: 'i-cup', minutes: 6,
+  { id: "cafe", kind: "phrases", title: "В кафе", level: "A1", icon: "i-cup", minutes: 9,
     phrases: [
-      { en: 'Could I get a coffee, please?', ru: 'кудай гет э кáфи, плиз',
-        tr: 'Можно мне кофе, пожалуйста?',
-        tip: '«Could I» сливается в одно слово — «кудай». Американцы говорят «кáфи» с открытым «а», а не «кофи». В конце голос чуть поднимается — так просьба звучит вежливо.' },
-      { en: 'How much is it?', ru: 'хау мач изит',
-        tr: 'Сколько это стоит?',
-        tip: '«is it» произносится слитно — «изит». Главное слово — «much», выделите его голосом. В конце интонация идёт вниз: это вопрос со словом «how».' },
-      { en: 'Can I pay by card?', ru: 'кэн ай пэй бай кард',
-        tr: 'Можно оплатить картой?',
-        tip: '«Can» звучит коротко и безударно, почти «кн». В «card» звук «р» американский: кончик языка загибается назад и не стучит.' },
-      { en: "I'll have the same, please.", ru: 'айл хэв зэ сэйм, плиз',
-        tr: 'Мне то же самое, пожалуйста.',
-        tip: 'В «the» кончик языка мягко касается верхних зубов — получается звук между «д» и «з». «I’ll» — это одно короткое «айл».' },
-      { en: 'Thank you, have a nice day!', ru: 'сэнкью, хэвэ найс дэй',
-        tr: 'Спасибо, хорошего дня!',
-        tip: 'В «thank» язык между зубами и лёгкий выдох — не «с» и не «ф». «have a» сливается в «хэвэ». Улыбнитесь на «nice day» — интонация сама станет дружелюбной.' },
-    ],
-  },
-  {
-    id: 'talk', title: 'Знакомство', level: 'A1', icon: 'i-chat', minutes: 6,
+      { en: "Could I get a coffee, please?", ru: "кудай гет э ка́фи, плиз", tr: "Можно мне кофе, пожалуйста?",
+        tip: "«Could I» сливается в одно слово — «кудай». Американцы говорят «ка́фи» с открытым «а», а не «кофи». В конце голос чуть поднимается — так просьба звучит вежливо." },
+      { en: "How much is it?", ru: "хау мач изит", tr: "Сколько это стоит?",
+        tip: "«is it» произносится слитно — «изит». Главное слово — «much», выделите его голосом. В конце интонация идёт вниз: это вопрос со словом «how»." },
+      { en: "Can I pay by card?", ru: "кэн ай пэй бай кард", tr: "Можно оплатить картой?",
+        tip: "«Can» звучит коротко и безударно, почти «кн». В «card» звук «р» американский: кончик языка загибается назад и не стучит." },
+      { en: "I'll have the same, please.", ru: "айл хэв зэ сэйм, плиз", tr: "Мне то же самое, пожалуйста.",
+        tip: "В «the» кончик языка мягко касается верхних зубов — получается звук между «д» и «з». «I’ll» — это одно короткое «айл»." },
+      { en: "Thank you, have a nice day!", ru: "сэнкью, хэвэ найс дэй", tr: "Спасибо, хорошего дня!",
+        tip: "В «thank» язык между зубами и лёгкий выдох — не «с» и не «ф». «have a» сливается в «хэвэ». Улыбнитесь на «nice day» — интонация сама станет дружелюбной." },
+      { en: "Can I get it to go?", ru: "кэнай ге́дит тэ гоу", tr: "Можно с собой?",
+        tip: "«get it» сливается в «гедит»: «t» между гласными звучит как быстрое «д». Голосом выделите «go»." },
+      { en: "Can I have the check, please?", ru: "кэнай хэв зэ чек, плиз", tr: "Можно счёт, пожалуйста?",
+        tip: "В Америке счёт в кафе — «check». Голос поднимается на «check» и мягко опускается на «please»." },
+      { en: "Is there Wi-Fi here?", ru: "изэр ва́йфай хир", tr: "Здесь есть вайфай?",
+        tip: "«Is there» сливается в «изэр». В «here» американское «р» на конце: язык загнут назад." },
+    ] },
+  { id: "talk", kind: "phrases", title: "Знакомство", level: "A1", icon: "i-chat", minutes: 9,
     phrases: [
-      { en: 'Nice to meet you.', ru: 'найс тэ мичу',
-        tr: 'Приятно познакомиться.',
-        tip: '«to» здесь короткое «тэ». А «meet you» в живой речи сливается в «мичу» — так говорят почти все американцы.' },
-      { en: 'What do you do?', ru: 'уáдаюду',
-        tr: 'Кем вы работаете?',
-        tip: 'Звучит почти как одно слово: «уадаюду». Сильное только последнее «do» — на нём голос опускается.' },
-      { en: 'Where are you from?', ru: 'уэр ар ю фрам',
-        tr: 'Откуда вы?',
-        tip: '«where are» звучит мягко, с американским «р». Ударение — на «from», на нём интонация идёт вниз.' },
-      { en: "It's a beautiful day, isn't it?", ru: 'итсэ бьюдифл дэй, изнт ит',
-        tr: 'Прекрасный день, правда?',
-        tip: 'В «beautiful» буква «t» между гласными звучит как быстрое «д»: «бьюдифл». Хвостик «isn’t it» говорите вниз — вы ждёте согласия, а не спрашиваете.' },
-      { en: "I'm learning English.", ru: 'айм лёрнин инглиш',
-        tr: 'Я учу английский.',
-        tip: 'В «learning» тянется американское «ёр» с загнутым языком. «-ing» на конце — в нос, без чёткого «г».' },
-    ],
-  },
-  {
-    id: 'trip', title: 'В поездке', level: 'A2', icon: 'i-map', minutes: 7,
+      { en: "Nice to meet you.", ru: "найс тэ мичу", tr: "Приятно познакомиться.",
+        tip: "«to» здесь короткое «тэ». А «meet you» в живой речи сливается в «мичу» — так говорят почти все американцы." },
+      { en: "What do you do?", ru: "уа́даюду", tr: "Кем вы работаете?",
+        tip: "Звучит почти как одно слово: «уадаюду». Сильное только последнее «do» — на нём голос опускается." },
+      { en: "Where are you from?", ru: "уэр ар ю фрам", tr: "Откуда вы?",
+        tip: "«where are» звучит мягко, с американским «р». Ударение — на «from», на нём интонация идёт вниз." },
+      { en: "It's a beautiful day, isn't it?", ru: "итсэ бьюдифл дэй, изнт ит", tr: "Прекрасный день, правда?",
+        tip: "В «beautiful» буква «t» между гласными звучит как быстрое «д»: «бьюдифл». Хвостик «isn’t it» говорите вниз — вы ждёте согласия, а не спрашиваете." },
+      { en: "I'm learning English.", ru: "айм лёрнин инглиш", tr: "Я учу английский.",
+        tip: "В «learning» тянется американское «ёр» с загнутым языком. «-ing» на конце — в нос, без чёткого «г»." },
+      { en: "Let me introduce myself.", ru: "лэми интрэду́с майсэ́лф", tr: "Позвольте представиться.",
+        tip: "«Let me» звучит почти как «лэми». Голосом выделите «-duce» и «-self»." },
+      { en: "How are you doing?", ru: "хау ар ю ду́ин", tr: "Как у вас дела?",
+        tip: "Самое частое американское приветствие. «doing» — коротко «дуин», без «г» на конце." },
+      { en: "I'm good, thanks. And you?", ru: "айм гуд, сэнкс. энд ю?", tr: "Хорошо, спасибо. А у вас?",
+        tip: "Американцы чаще говорят «I’m good», чем «I’m fine». На «And you?» голос идёт вверх — это настоящий вопрос." },
+    ] },
+  { id: "trip", kind: "phrases", title: "В поездке", level: "A2", icon: "i-map", minutes: 9,
     phrases: [
-      { en: 'Excuse me, where is the station?', ru: 'икскьюз ми, уэриз зэ стэйшн',
-        tr: 'Извините, где станция?',
-        tip: 'Ударение в «excuse» — на «кью». «where is» сливается в «уэриз». «station» — «стэйшн», без звука «о» в конце.' },
-      { en: 'Could you say that again?', ru: 'куджу сэй зэт эгéн',
-        tr: 'Не могли бы вы повторить?',
-        tip: '«Could you» превращается в «куджу» — это нормально и звучит естественно. «again» американцы чаще говорят «эгéн».' },
-      { en: "I'd like a ticket to Boston.", ru: 'айд лайкэ тикит тэ бóстн',
-        tr: 'Мне билет до Бостона.',
-        tip: '«I’d like a» — «айд лайкэ», плавно и без пауз. Это самый вежливый способ что-то попросить.' },
-      { en: 'How long does it take?', ru: 'хау лонг дазит тэйк',
-        tr: 'Сколько времени это займёт?',
-        tip: '«does it» сливается в «дазит». Выделите голосом «long» — это главное слово вопроса.' },
-      { en: 'Thanks, I really appreciate it.', ru: 'сэнкс, ай рили эпришиэйдит',
-        tr: 'Спасибо, я очень вам благодарен.',
-        tip: '«appreciate it» звучит как «эпришиэйдит»: «t» между гласными снова становится мягким «д». Говорите тепло, не торопясь.' },
-    ],
-  },
+      { en: "Excuse me, where is the station?", ru: "икскьюз ми, уэриз зэ стэйшн", tr: "Извините, где станция?",
+        tip: "Ударение в «excuse» — на «кью». «where is» сливается в «уэриз». «station» — «стэйшн», без звука «о» в конце." },
+      { en: "Could you say that again?", ru: "куджу сэй зэт эгэ́н", tr: "Не могли бы вы повторить?",
+        tip: "«Could you» превращается в «куджу» — это нормально и звучит естественно. «again» американцы чаще говорят «эгэн»." },
+      { en: "I'd like a ticket to Boston.", ru: "айд лайкэ тикит тэ бо́стн", tr: "Мне билет до Бостона.",
+        tip: "«I’d like a» — «айд лайкэ», плавно и без пауз. Это самый вежливый способ что-то попросить." },
+      { en: "How long does it take?", ru: "хау лонг дазит тэйк", tr: "Сколько времени это займёт?",
+        tip: "«does it» сливается в «дазит». Выделите голосом «long» — это главное слово вопроса." },
+      { en: "Thanks, I really appreciate it.", ru: "сэнкс, ай рили эпришиэйдит", tr: "Спасибо, я очень вам благодарен.",
+        tip: "«appreciate it» звучит как «эпришиэйдит»: «t» между гласными снова становится мягким «д». Говорите тепло, не торопясь." },
+      { en: "What time does the train leave?", ru: "уат тайм даз зэ трэйн лив", tr: "Во сколько отходит поезд?",
+        tip: "«leave» — долгое «и»: «ли-ив». Если сказать коротко, получится «live» — «жить»." },
+      { en: "Is this seat taken?", ru: "из зис сит тэйкн", tr: "Это место занято?",
+        tip: "«seat» — долгое «и». «taken» — «тэйкн», почти без гласной в конце. Голос в конце вверх." },
+      { en: "I'm lost. Can you help me?", ru: "айм ласт. кэн ю хэлп ми?", tr: "Я заблудился. Можете помочь?",
+        tip: "Американцы говорят «lost» с открытым «а»: «ласт». В «help» мягкое «л» и чёткое «п» на конце." },
+    ] },
+  { id: "shop", kind: "phrases", title: "В магазине", level: "A1", icon: "i-bag", minutes: 9,
+    phrases: [
+      { en: "I'm just looking, thanks.", ru: "айм джаст лу́кин, сэнкс", tr: "Я просто смотрю, спасибо.",
+        tip: "Так отвечают продавцу, который предлагает помощь. «looking» — «лукин», без «г» на конце." },
+      { en: "Do you have this in a larger size?", ru: "дую хэв зис инэ ла́рджэр сайз", tr: "У вас есть это на размер больше?",
+        tip: "«Do you» — «дую», одним словом. В «larger» два американских «р»: язык загнут, звук тянется." },
+      { en: "Where can I find the milk?", ru: "уэр кэнай файнд зэ милк", tr: "Где найти молоко?",
+        tip: "«can I» сливается в «кэнай». В «milk» «л» глубокое и твёрдое." },
+      { en: "Can I try this on?", ru: "кэнай трай зиса́н", tr: "Можно это примерить?",
+        tip: "«try on» — примерить. «this on» сливается в «зисан», ударение на «on»." },
+      { en: "It's too expensive.", ru: "итс ту икспэ́нсив", tr: "Это слишком дорого.",
+        tip: "«too» тянется и выделяется голосом. В «expensive» ударение на «пэн»." },
+      { en: "Do you have a bag?", ru: "дую хэвэ бэг", tr: "У вас есть пакет?",
+        tip: "«bag» — широкое «э»: рот открыт сильнее, чем в русском «э»." },
+      { en: "Can I get a receipt?", ru: "кэнай гедэ риси́т", tr: "Можно чек?",
+        tip: "В «receipt» буква «p» не читается: «рисит». «get a» сливается в «гедэ»." },
+      { en: "Where is the checkout?", ru: "уэриз зэ чэ́каут", tr: "Где касса?",
+        tip: "«checkout» — касса в магазине. Ударение на первый слог: «ЧЭК-аут»." },
+    ] },
+  { id: "food", kind: "phrases", title: "В ресторане", level: "A2", icon: "i-cup", minutes: 9,
+    phrases: [
+      { en: "A table for two, please.", ru: "э тэйбл фэ ту, плиз", tr: "Столик на двоих, пожалуйста.",
+        tip: "«for» здесь безударное и короткое: «фэ». Главные слова — «table» и «two»." },
+      { en: "Can I see the menu?", ru: "кэнай си зэ мэ́нью", tr: "Можно меню?",
+        tip: "«menu» — ударение на первый слог: «МЭН-ью»." },
+      { en: "What do you recommend?", ru: "уадаю рэкэмэ́нд", tr: "Что вы посоветуете?",
+        tip: "«What do you» сливается в «уадаю». Ударение в «recommend» — на последний слог." },
+      { en: "I'll have the chicken, please.", ru: "айл хэв зэ чи́кин, плиз", tr: "Мне курицу, пожалуйста.",
+        tip: "«chicken» — «чикин», второй слог короткий и безударный." },
+      { en: "Could I get some water?", ru: "кудай гет сэм уа́дэр", tr: "Можно мне воды?",
+        tip: "Американцы говорят «water» как «уадэр»: «t» превращается в быстрое «д», а в конце — «р»." },
+      { en: "No ice, please.", ru: "ноу айс, плиз", tr: "Без льда, пожалуйста.",
+        tip: "В Америке лёд кладут почти во все напитки. «No» — «ноу», со скольжением в конце." },
+      { en: "It was delicious!", ru: "ит уаз дили́шэс", tr: "Было очень вкусно!",
+        tip: "«delicious» — ударение на «ли»: «ди-ЛИ-шэс». Скажите с улыбкой." },
+      { en: "Can we split the check?", ru: "кэн уи сплит зэ чек", tr: "Можно разделить счёт?",
+        tip: "«split» — разделить. «спл» без гласной между согласными: не «сыплит», а «сплит»." },
+    ] },
+  { id: "hotel", kind: "phrases", title: "В отеле", level: "A2", icon: "i-key", minutes: 9,
+    phrases: [
+      { en: "I have a reservation.", ru: "ай хэвэ рэзэрвэ́йшн", tr: "У меня забронирован номер.",
+        tip: "«have a» — «хэвэ». Ударение в «reservation» — на «вэй»." },
+      { en: "What time is checkout?", ru: "уат тайм из чэ́каут", tr: "Во сколько выезд?",
+        tip: "В отеле «checkout» — время выезда. Ударение на «чэк»." },
+      { en: "Is breakfast included?", ru: "из брэ́кфэст инклу́дид", tr: "Завтрак включён?",
+        tip: "«breakfast» — «брэкфэст», а не «брейкфаст». В «included» ударение на «клу»." },
+      { en: "Could I have another towel?", ru: "кудай хэв эна́зэр та́уэл", tr: "Можно ещё одно полотенце?",
+        tip: "В «another» звонкое «th» — язык между зубами. «towel» — «тауэл», два слога." },
+      { en: "The air conditioning doesn't work.", ru: "зи эр кэнди́шэнин дазнт уёрк", tr: "Не работает кондиционер.",
+        tip: "Перед гласной «the» звучит как «зи». «work» — «уёрк» с американским «р»; не путайте с «walk»." },
+      { en: "Can I leave my bags here?", ru: "кэнай лив май бэгз хир", tr: "Можно оставить здесь сумки?",
+        tip: "«leave» — долгое «и». В «bags» на конце звонкое «з»." },
+      { en: "What's the Wi-Fi password?", ru: "уатс зэ ва́йфай пэ́суэрд", tr: "Какой пароль от вайфая?",
+        tip: "В «password» «w» почти не слышно: «пэсуэрд», ударение на первый слог." },
+      { en: "My room key doesn't work.", ru: "май рум ки дазнт уёрк", tr: "Мой ключ от номера не работает.",
+        tip: "«room» — долгое «у», «key» — «ки». «doesn’t» — «дазнт», одним слогом." },
+    ] },
+  { id: "phone", kind: "phrases", title: "По телефону", level: "A2", icon: "i-phone", minutes: 9,
+    phrases: [
+      { en: "Hi, can you hear me?", ru: "хай, кэн ю хир ми?", tr: "Алло, вы меня слышите?",
+        tip: "«hear» — «хир», с американским «р» на конце. Голос в конце вверх." },
+      { en: "Sorry, I can't hear you.", ru: "са́ри, ай кээнт хир ю", tr: "Извините, я вас не слышу.",
+        tip: "Американцы говорят «sorry» как «сари». В «can’t» тянется широкое «э» — так его не спутают с «can»." },
+      { en: "Could you speak more slowly?", ru: "куджу спик мор сло́ули", tr: "Говорите, пожалуйста, медленнее.",
+        tip: "Самая полезная фраза для разговора. «Could you» — «куджу», «slowly» — «слоули»." },
+      { en: "Can I call you back later?", ru: "кэнай кол ю бэк лэ́йдэр", tr: "Можно я перезвоню позже?",
+        tip: "«later» — «лэйдэр»: «t» между гласными снова мягкое «д». «call» — «кол», глубокое «о»." },
+      { en: "Who's calling, please?", ru: "хуз ко́лин, плиз", tr: "Простите, кто звонит?",
+        tip: "«Who’s» — «хуз», одно короткое слово. Это вежливый вопрос, если вы не знаете, кто звонит." },
+      { en: "I'll text you the address.", ru: "айл тэкс ю зи э́дрэс", tr: "Я пришлю вам адрес сообщением.",
+        tip: "«text» — написать сообщение. В «text you» звук «т» почти исчезает: «тэкс-ю»." },
+      { en: "Let me call you right back.", ru: "лэми кол ю райт бэк", tr: "Я сейчас перезвоню.",
+        tip: "«Let me» — «лэми». «right back» — «сразу же», «t» в «right» почти не слышно." },
+      { en: "Talk to you soon!", ru: "ток тэ ю сун", tr: "До скорого!",
+        tip: "Так прощаются по телефону. В «talk» буква «l» не читается: «ток»." },
+    ] },
+  { id: "health", kind: "phrases", title: "У врача и в аптеке", level: "A2", icon: "i-heart", minutes: 9,
+    phrases: [
+      { en: "I don't feel well.", ru: "ай до́унт фил уэл", tr: "Я плохо себя чувствую.",
+        tip: "«don’t» — «доунт», со скольжением «оу». «feel» — долгое «и» и мягкое «л»." },
+      { en: "I have a headache.", ru: "ай хэвэ хэ́дэйк", tr: "У меня болит голова.",
+        tip: "В «headache» «ch» читается как «к»: «хэдэйк». Ударение на «хэд»." },
+      { en: "My back hurts.", ru: "май бэк хёртс", tr: "У меня болит спина.",
+        tip: "«hurts» — «хёртс», с американским «р» внутри, язык загнут." },
+      { en: "I need to see a doctor.", ru: "ай нид тэ си э да́ктэр", tr: "Мне нужно к врачу.",
+        tip: "Американцы говорят «doctor» как «дактэр» — с открытым «а»." },
+      { en: "Do you have something for a cold?", ru: "дую хэв са́мсин фэрэ ко́улд", tr: "У вас есть что-нибудь от простуды?",
+        tip: "«for a» сливается в «фэрэ». «cold» — это и «простуда», и «холодный»." },
+      { en: "How often should I take it?", ru: "хау а́фн шудай тэйк ит", tr: "Как часто его принимать?",
+        tip: "В «often» буква «t» обычно не звучит: «афн». «should I» — «шудай»." },
+      { en: "I'm allergic to penicillin.", ru: "айм элё́рджик тэ пэнэси́лин", tr: "У меня аллергия на пенициллин.",
+        tip: "Ударение в «allergic» на «лёр»: «э-ЛЁР-джик». Важная фраза — скажите её спокойно и чётко." },
+      { en: "I feel much better now.", ru: "ай фил мач бэ́дэр нау", tr: "Мне уже гораздо лучше.",
+        tip: "«better» — «бэдэр»: двойное «t» между гласными звучит как быстрое «д»." },
+    ] },
+  { id: "way", kind: "phrases", title: "Как пройти", level: "A1", icon: "i-map", minutes: 9,
+    phrases: [
+      { en: "How do I get to the museum?", ru: "хау ду ай гет тэ зэ мьюзи́эм", tr: "Как пройти к музею?",
+        tip: "«get to the» звучит быстро и слитно. В «museum» ударение на «зи»: «мью-ЗИ-эм»." },
+      { en: "Is it far from here?", ru: "изит фар фрэм хир", tr: "Это далеко отсюда?",
+        tip: "«Is it» — «изит». «far» — долгое «а» и американское «р» на конце." },
+      { en: "Go straight ahead.", ru: "гоу стрэйт эхэ́д", tr: "Идите прямо.",
+        tip: "«straight ahead» — «стрэйт эхэд», ударение на «хэд»." },
+      { en: "Turn left at the corner.", ru: "тёрн лэфт эт зэ ко́рнэр", tr: "Поверните налево на углу.",
+        tip: "«turn» — «тёрн» с американским «р». «at the» — быстро, почти одним словом." },
+      { en: "It's on your right.", ru: "итс ан ёр райт", tr: "Это справа от вас.",
+        tip: "«on» американцы говорят как «ан». «your» звучит коротко: «ёр». Выделите голосом «right»." },
+      { en: "Is there a bus stop nearby?", ru: "изэрэ бас стап нирба́й", tr: "Здесь рядом есть остановка автобуса?",
+        tip: "«Is there a» сливается в «изэрэ». «stop» — «стап» с открытым «а»." },
+      { en: "Can you show me on the map?", ru: "кэн ю шоу ми ан зэ мэп", tr: "Покажете мне на карте?",
+        tip: "«map» — широкое «э»: «мэп». «show me» — «шоуми», одним движением." },
+      { en: "It's about ten minutes away.", ru: "итс эба́ут тэн ми́нитс эуэ́й", tr: "Это примерно в десяти минутах.",
+        tip: "«minutes» — «минитс», ударение на первый слог. «away» — ударение на конце." },
+    ] },
+  { id: "weather", kind: "phrases", title: "Погода и болтовня", level: "A1", icon: "i-sun", minutes: 9,
+    phrases: [
+      { en: "It's really hot today.", ru: "итс ри́ли хат тэдэ́й", tr: "Сегодня очень жарко.",
+        tip: "«hot» американцы говорят как «хат». «really» — «рили», с мягким американским «р»." },
+      { en: "Looks like rain.", ru: "лукс лайк рэйн", tr: "Похоже, будет дождь.",
+        tip: "Короткая разговорная фраза — без «it». «rain» — «рэйн», с плавным «эй»." },
+      { en: "How was your weekend?", ru: "хау уаз ёр уи́кэнд", tr: "Как прошли выходные?",
+        tip: "Любимый вопрос в понедельник. «weekend» — ударение на «уи»: «УИ-кэнд»." },
+      { en: "That sounds great!", ru: "зэт саундз грэйт", tr: "Звучит отлично!",
+        tip: "Так отвечают на хорошие новости. «great» — «грэйт», голос сначала вверх, потом вниз." },
+      { en: "I know what you mean.", ru: "ай ноу уачу мин", tr: "Понимаю, о чём вы.",
+        tip: "«what you» сливается в «уачу». «mean» — долгое «и»." },
+      { en: "Have a good weekend!", ru: "хэвэ гуд уи́кэнд", tr: "Хороших выходных!",
+        tip: "«have a» — «хэвэ». «good» — короткое «у», губы не вытягивайте." },
+      { en: "What a nice surprise!", ru: "уадэ найс сэпра́йз", tr: "Какой приятный сюрприз!",
+        tip: "«What a» — «уадэ». В «surprise» первое «r» почти не слышно: «сэпрайз»." },
+      { en: "Let's grab a coffee sometime.", ru: "лэтс грэбэ ка́фи са́мтайм", tr: "Давайте как-нибудь выпьем кофе.",
+        tip: "«grab a» — «грэбэ». Дословно «схватить кофе» — так говорят в непринуждённом разговоре." },
+    ] },
+  { id: "family", kind: "phrases", title: "Дом и семья", level: "A1", icon: "i-home", minutes: 9,
+    phrases: [
+      { en: "This is my wife.", ru: "зисиз май уайф", tr: "Это моя жена.",
+        tip: "«This is» — «зисиз», одним движением. В «wife» губы в начале округлены." },
+      { en: "I have two kids.", ru: "ай хэв ту кидз", tr: "У меня двое детей.",
+        tip: "«kids» — разговорное «дети». На конце звонкое «з»." },
+      { en: "We live in a small town.", ru: "уи лив инэ смол таун", tr: "Мы живём в маленьком городке.",
+        tip: "«live» — короткое «и», не тяните. «small» — «смол», глубокое «о»." },
+      { en: "Dinner is ready!", ru: "ди́нэр из рэ́ди", tr: "Ужин готов!",
+        tip: "«ready» — «рэди», «d» мягкое. Голос радостный и вниз в конце." },
+      { en: "I'm home!", ru: "айм хо́ум", tr: "Я дома!",
+        tip: "Так говорят, заходя домой. «home» — «хоум», со скольжением «оу»." },
+      { en: "Can you help me with this?", ru: "кэн ю хэлп ми уиз зис", tr: "Поможешь мне с этим?",
+        tip: "«with this» — оба раза язык между зубами." },
+      { en: "I'm going to bed.", ru: "айм го́уин тэ бэд", tr: "Я иду спать.",
+        tip: "«going to» в быстрой речи — «гоуин тэ». «bed» — со звонким «д» на конце." },
+      { en: "Good night, sleep well.", ru: "гуд найт, слип уэл", tr: "Спокойной ночи, спи хорошо.",
+        tip: "«sleep» — долгое «и». «d» в «good» почти сливается с «night»." },
+    ] },
+  { id: "polite", kind: "phrases", title: "Вежливые слова", level: "A1", icon: "i-leaf", minutes: 9,
+    phrases: [
+      { en: "Excuse me.", ru: "икскью́з ми", tr: "Извините (можно вас?).",
+        tip: "Так обращаются к незнакомому человеку или просят пройти. Ударение на «кью»." },
+      { en: "Sorry, I didn't catch that.", ru: "са́ри, ай дидн кэч зэт", tr: "Простите, я не расслышал.",
+        tip: "Очень полезная фраза. «didn’t» — «дидн», «т» на конце почти нет. «catch» — «кэч»." },
+      { en: "No problem.", ru: "ноу пра́блэм", tr: "Без проблем.",
+        tip: "Американцы говорят «праблэм» с открытым «а». Частый ответ на «спасибо»." },
+      { en: "You're welcome.", ru: "ёр уэ́лкэм", tr: "Пожалуйста (в ответ на «спасибо»).",
+        tip: "«You’re» — короткое «ёр». Ударение на «уэл»." },
+      { en: "Could you help me, please?", ru: "куджу хэлп ми, плиз", tr: "Не могли бы вы мне помочь?",
+        tip: "«Could you» — «куджу». Это мягкая и вежливая форма просьбы." },
+      { en: "After you.", ru: "э́фтэр ю", tr: "Только после вас.",
+        tip: "Так пропускают вперёд в дверях. «after» — «эфтэр», широкое «э»." },
+      { en: "I'm sorry I'm late.", ru: "айм са́ри айм лэйт", tr: "Простите за опоздание.",
+        tip: "«late» — «лэйт», «t» на конце короткое и тихое." },
+      { en: "Have a great day!", ru: "хэвэ грэйт дэй", tr: "Отличного дня!",
+        tip: "Так прощаются в магазине и кафе. Говорите с улыбкой, голос вниз на «day»." },
+    ] },
+  { id: "opinion", kind: "phrases", title: "Чувства и мнение", level: "A2", icon: "i-chat", minutes: 9,
+    phrases: [
+      { en: "I think so.", ru: "ай синк со́у", tr: "Думаю, да.",
+        tip: "В «think» язык между зубами и выдох; по-русски ближе всего «с». «so» — «соу»." },
+      { en: "I'm not sure.", ru: "айм нат шур", tr: "Я не уверен.",
+        tip: "«not» — «нат», с открытым «а». «sure» — «шур», с американским «р»." },
+      { en: "That's a good idea!", ru: "зэтсэ гуд айди́э", tr: "Хорошая идея!",
+        tip: "«idea» — ударение на середину: «ай-ДИ-э». Голос вверх на «idea»." },
+      { en: "I'm so happy for you!", ru: "айм соу хэ́пи фор ю", tr: "Я так рад за вас!",
+        tip: "«happy» — широкое «э»: «хэпи». Выделите голосом «so»." },
+      { en: "I'm a little tired.", ru: "аймэ ли́дл та́йэрд", tr: "Я немного устал.",
+        tip: "«little» — «лидл»: «t» между гласными звучит как «д». «tired» — «тайэрд»." },
+      { en: "Don't worry about it.", ru: "доунт уё́ри эба́удит", tr: "Не переживайте.",
+        tip: "«about it» сливается в «эбаудит». «worry» — «уёри», с американским «р»." },
+      { en: "I really like it here.", ru: "ай ри́ли лайкит хир", tr: "Мне здесь очень нравится.",
+        tip: "«like it» — «лайкит». «really» — ключевое слово, выделите его." },
+      { en: "I agree with you.", ru: "ай эгри́ уиз ю", tr: "Я с вами согласен.",
+        tip: "«agree» — ударение на конце: «э-ГРИ». «with you» — «уиз ю»." },
+    ] },
+  { id: "plans", kind: "phrases", title: "Время и планы", level: "A2", icon: "i-clock", minutes: 9,
+    phrases: [
+      { en: "What time is it?", ru: "уат тайм изит", tr: "Который час?",
+        tip: "«is it» — «изит». Голос опускается на «time»." },
+      { en: "I'll be there at five.", ru: "айл би зэр эт файв", tr: "Я буду там в пять.",
+        tip: "«there» — «зэр», с американским «р». «five» — звонкое «в» на конце." },
+      { en: "See you tomorrow!", ru: "си ю тэма́роу", tr: "Увидимся завтра!",
+        tip: "«tomorrow» — ударение на середину: «тэ-МА-роу», с открытым «а»." },
+      { en: "Are you free on Saturday?", ru: "ар ю фри ан сэ́дэрдэй", tr: "Вы свободны в субботу?",
+        tip: "«Saturday» — «сэдэрдэй»: «t» звучит как «д». Голос вверх в конце." },
+      { en: "I'm busy right now.", ru: "айм би́зи райт нау", tr: "Я сейчас занят.",
+        tip: "«busy» — «бизи», хотя пишется через «u». «right now» — «райт нау»." },
+      { en: "Let's meet at noon.", ru: "лэтс ми́дэт нун", tr: "Давайте встретимся в полдень.",
+        tip: "«meet at» — «мидэт», слитно. «noon» — долгое «у»." },
+      { en: "I'll call you tonight.", ru: "айл кол ю тэна́йт", tr: "Я позвоню вам вечером.",
+        tip: "«tonight» — ударение на «найт». «call you» — без паузы." },
+      { en: "Sorry, I'm running late.", ru: "са́ри, айм ра́нин лэйт", tr: "Извините, я опаздываю.",
+        tip: "«running late» — опаздывать. «running» — «ранин», без «г» на конце." },
+    ] },
+  { id: "w-first", kind: "words", title: "Первые слова", level: "A1", icon: "i-leaf", minutes: 6,
+    phrases: [
+      { en: "hello", ru: "хэло́у", tr: "Привет, здравствуйте",
+        tip: "Ударение на второй слог: «хэ-ЛОУ»." },
+      { en: "yes", ru: "йес", tr: "Да",
+        tip: "Короткое «йес», без растяжки." },
+      { en: "no", ru: "ноу", tr: "Нет",
+        tip: "Не «но», а «ноу» — со скольжением в конце." },
+      { en: "please", ru: "плиз", tr: "Пожалуйста",
+        tip: "Долгое «и» и звонкое «з» на конце." },
+      { en: "sorry", ru: "са́ри", tr: "Извините",
+        tip: "Американцы говорят «сари», с открытым «а»." },
+      { en: "thanks", ru: "сэнкс", tr: "Спасибо",
+        tip: "В начале язык между зубами и лёгкий выдох." },
+      { en: "okay", ru: "оукэ́й", tr: "Хорошо, ладно",
+        tip: "Два слога, ударение на второй: «оу-КЭЙ»." },
+      { en: "water", ru: "уа́дэр", tr: "Вода",
+        tip: "Американское «t» между гласными — как быстрое «д»." },
+      { en: "help", ru: "хэлп", tr: "Помощь, помогите",
+        tip: "Чёткое «п» на конце." },
+      { en: "great", ru: "грэйт", tr: "Отлично",
+        tip: "Пишется через «ea», а читается «эй»." },
+    ] },
+  { id: "w-numbers", kind: "words", title: "Числа", level: "A1", icon: "i-clock", minutes: 6,
+    phrases: [
+      { en: "one", ru: "уан", tr: "Один",
+        tip: "Начинается со звука «у», а не «о»." },
+      { en: "two", ru: "ту", tr: "Два",
+        tip: "Долгое «у», губы вперёд." },
+      { en: "three", ru: "сри", tr: "Три",
+        tip: "«th» — язык между зубами: не «с» и не «ф», а что-то посередине." },
+      { en: "four", ru: "фор", tr: "Четыре",
+        tip: "Американское «р» на конце, язык загнут." },
+      { en: "five", ru: "файв", tr: "Пять",
+        tip: "Звонкое «в» на конце." },
+      { en: "six", ru: "сикс", tr: "Шесть",
+        tip: "Короткое «и»." },
+      { en: "seven", ru: "сэ́вэн", tr: "Семь",
+        tip: "Ударение на первый слог." },
+      { en: "eight", ru: "эйт", tr: "Восемь",
+        tip: "«gh» не читается: просто «эйт»." },
+      { en: "ten", ru: "тэн", tr: "Десять",
+        tip: "Короткое «э»." },
+      { en: "twenty", ru: "туэ́ни", tr: "Двадцать",
+        tip: "В быстрой американской речи «t» после «n» пропадает: «туэни»." },
+    ] },
+  { id: "w-food", kind: "words", title: "Еда", level: "A1", icon: "i-cup", minutes: 6,
+    phrases: [
+      { en: "bread", ru: "брэд", tr: "Хлеб",
+        tip: "Пишется «ea», читается короткое «э»." },
+      { en: "cheese", ru: "чиз", tr: "Сыр",
+        tip: "Долгое «и» и звонкое «з»." },
+      { en: "chicken", ru: "чи́кин", tr: "Курица",
+        tip: "Ударение на первый слог." },
+      { en: "egg", ru: "эг", tr: "Яйцо",
+        tip: "Коротко, со звонким «г» на конце." },
+      { en: "milk", ru: "милк", tr: "Молоко",
+        tip: "«л» глубокое и твёрдое." },
+      { en: "apple", ru: "э́пл", tr: "Яблоко",
+        tip: "Широкое «э», почти «а» — рот открыт." },
+      { en: "salad", ru: "сэ́лэд", tr: "Салат",
+        tip: "Ударение на первый слог: «СЭ-лэд»." },
+      { en: "tea", ru: "ти", tr: "Чай",
+        tip: "Долгое «и»." },
+      { en: "sugar", ru: "шу́гэр", tr: "Сахар",
+        tip: "Начинается с «ш», хотя пишется «s»." },
+      { en: "potato", ru: "пэтэ́йдоу", tr: "Картофель",
+        tip: "Ударение на «тэй», а второе «t» звучит как «д»." },
+    ] },
+  { id: "w-family", kind: "words", title: "Семья", level: "A1", icon: "i-home", minutes: 6,
+    phrases: [
+      { en: "family", ru: "фэ́мэли", tr: "Семья",
+        tip: "Ударение на первый слог, «а» широкое." },
+      { en: "mother", ru: "ма́зэр", tr: "Мама",
+        tip: "«th» звонкое — язык между зубами." },
+      { en: "father", ru: "фа́зэр", tr: "Папа",
+        tip: "Долгое «а» и американское «р» на конце." },
+      { en: "brother", ru: "бра́зэр", tr: "Брат",
+        tip: "Как «mother», только с «бр»." },
+      { en: "sister", ru: "си́стэр", tr: "Сестра",
+        tip: "Ударение на первый слог." },
+      { en: "son", ru: "сан", tr: "Сын",
+        tip: "Звучит так же, как «sun» — солнце." },
+      { en: "daughter", ru: "да́дэр", tr: "Дочь",
+        tip: "«gh» не читается, а «t» звучит как «д»." },
+      { en: "wife", ru: "уайф", tr: "Жена",
+        tip: "Губы в начале округлены: «уайф»." },
+      { en: "husband", ru: "ха́збэнд", tr: "Муж",
+        tip: "Звонкое «з» в середине: «хазбэнд»." },
+      { en: "friend", ru: "фрэнд", tr: "Друг",
+        tip: "«ie» здесь читается как «э»." },
+    ] },
+  { id: "w-days", kind: "words", title: "Дни недели", level: "A1", icon: "i-clock", minutes: 6,
+    phrases: [
+      { en: "Monday", ru: "ма́ндэй", tr: "Понедельник",
+        tip: "Начинается с «ма», а не «мо»." },
+      { en: "Tuesday", ru: "ту́здэй", tr: "Вторник",
+        tip: "Американцы говорят «туздэй», без «тью»." },
+      { en: "Wednesday", ru: "уэ́нздэй", tr: "Среда",
+        tip: "Первое «d» не читается: «уэнздэй»." },
+      { en: "Thursday", ru: "сё́рздэй", tr: "Четверг",
+        tip: "Язык между зубами и американское «ёр»." },
+      { en: "Friday", ru: "фра́йдэй", tr: "Пятница",
+        tip: "Ударение на «фрай»." },
+      { en: "Saturday", ru: "сэ́дэрдэй", tr: "Суббота",
+        tip: "«t» в середине звучит как «д»." },
+      { en: "Sunday", ru: "са́ндэй", tr: "Воскресенье",
+        tip: "Как «sun» + «day»." },
+      { en: "today", ru: "тэдэ́й", tr: "Сегодня",
+        tip: "Ударение на второй слог." },
+      { en: "tomorrow", ru: "тэма́роу", tr: "Завтра",
+        tip: "Ударение на середину: «тэ-МА-роу»." },
+      { en: "yesterday", ru: "йе́стэрдэй", tr: "Вчера",
+        tip: "Ударение на первый слог." },
+    ] },
+  { id: "w-home", kind: "words", title: "Дом", level: "A1", icon: "i-home", minutes: 6,
+    phrases: [
+      { en: "house", ru: "хаус", tr: "Дом",
+        tip: "Глухое «с» на конце." },
+      { en: "room", ru: "рум", tr: "Комната",
+        tip: "Долгое «у»." },
+      { en: "kitchen", ru: "ки́чин", tr: "Кухня",
+        tip: "«t» не читается: «кичин»." },
+      { en: "bathroom", ru: "бэ́срум", tr: "Ванная",
+        tip: "«th» в середине — язык между зубами." },
+      { en: "door", ru: "дор", tr: "Дверь",
+        tip: "Американское «р» на конце." },
+      { en: "window", ru: "уи́ндоу", tr: "Окно",
+        tip: "«w» в конце не читается: «уиндоу»." },
+      { en: "table", ru: "тэйбл", tr: "Стол",
+        tip: "Конец «-ble» звучит как «бл», без гласной." },
+      { en: "chair", ru: "чэр", tr: "Стул",
+        tip: "«эр» с загнутым языком." },
+      { en: "bed", ru: "бэд", tr: "Кровать",
+        tip: "Звонкое «д» на конце. Не путайте с «bad» — «плохой»." },
+      { en: "key", ru: "ки", tr: "Ключ",
+        tip: "«ey» здесь читается как «и»." },
+    ] },
+  { id: "w-city", kind: "words", title: "Город", level: "A1", icon: "i-map", minutes: 6,
+    phrases: [
+      { en: "street", ru: "стрит", tr: "Улица",
+        tip: "Долгое «и», «стр» без гласных." },
+      { en: "store", ru: "стор", tr: "Магазин",
+        tip: "В Америке магазин — «store»." },
+      { en: "bank", ru: "бэнк", tr: "Банк",
+        tip: "Широкое «э»: «бэнк»." },
+      { en: "hospital", ru: "ха́спидл", tr: "Больница",
+        tip: "Американцы говорят «хаспидл»: «t» — как «д»." },
+      { en: "airport", ru: "э́рпорт", tr: "Аэропорт",
+        tip: "Ударение на «эр»." },
+      { en: "bus", ru: "бас", tr: "Автобус",
+        tip: "Короткое «а»: «бас»." },
+      { en: "car", ru: "кар", tr: "Машина",
+        tip: "Долгое «а» и «р» на конце." },
+      { en: "train", ru: "трэйн", tr: "Поезд",
+        tip: "«ai» читается как «эй»." },
+      { en: "ticket", ru: "ти́кит", tr: "Билет",
+        tip: "Ударение на первый слог." },
+      { en: "money", ru: "ма́ни", tr: "Деньги",
+        tip: "Читается «мани», хотя пишется через «o»." },
+    ] },
+  { id: "w-verbs", kind: "words", title: "Действия", level: "A1", icon: "i-arrow", minutes: 6,
+    phrases: [
+      { en: "go", ru: "гоу", tr: "Идти, ехать",
+        tip: "Скольжение «оу»." },
+      { en: "come", ru: "кам", tr: "Приходить",
+        tip: "Читается «кам», а не «ком»." },
+      { en: "eat", ru: "ит", tr: "Есть, кушать",
+        tip: "Долгое «и»." },
+      { en: "drink", ru: "дринк", tr: "Пить",
+        tip: "Короткое «и», на конце «нк»." },
+      { en: "sleep", ru: "слип", tr: "Спать",
+        tip: "Долгое «и»." },
+      { en: "work", ru: "уёрк", tr: "Работать",
+        tip: "Американское «ёр». Не путайте с «walk» — гулять." },
+      { en: "buy", ru: "бай", tr: "Покупать",
+        tip: "Звучит так же, как «bye» — пока." },
+      { en: "want", ru: "уант", tr: "Хотеть",
+        tip: "Американцы говорят с открытым «а»: «уант»." },
+      { en: "need", ru: "нид", tr: "Нуждаться",
+        tip: "Долгое «и», звонкое «д»." },
+      { en: "like", ru: "лайк", tr: "Нравиться",
+        tip: "Чёткое «к» на конце." },
+    ] },
+  { id: "w-describe", kind: "words", title: "Какой?", level: "A1", icon: "i-sun", minutes: 6,
+    phrases: [
+      { en: "big", ru: "биг", tr: "Большой",
+        tip: "Короткое «и», звонкое «г»." },
+      { en: "small", ru: "смол", tr: "Маленький",
+        tip: "Глубокое «о»: «смол»." },
+      { en: "hot", ru: "хат", tr: "Горячий, жаркий",
+        tip: "Американцы говорят «хат»." },
+      { en: "cold", ru: "коулд", tr: "Холодный",
+        tip: "Скольжение «оу»: «коулд»." },
+      { en: "new", ru: "ну", tr: "Новый",
+        tip: "В Америке — просто «ну», без «нью»." },
+      { en: "old", ru: "оулд", tr: "Старый",
+        tip: "«оулд», а не «олд»." },
+      { en: "good", ru: "гуд", tr: "Хороший",
+        tip: "Короткое «у», губы не вытягивайте." },
+      { en: "bad", ru: "бэд", tr: "Плохой",
+        tip: "Широкое «э», рот открыт сильно." },
+      { en: "cheap", ru: "чип", tr: "Дешёвый",
+        tip: "Долгое «и»." },
+      { en: "expensive", ru: "икспэ́нсив", tr: "Дорогой",
+        tip: "Ударение на «пэн»." },
+    ] },
+  { id: "w-time", kind: "words", title: "Время", level: "A1", icon: "i-clock", minutes: 6,
+    phrases: [
+      { en: "morning", ru: "мо́рнин", tr: "Утро",
+        tip: "«-ing» — коротко, без «г»." },
+      { en: "afternoon", ru: "эфтэрну́н", tr: "День (после обеда)",
+        tip: "Ударение на «нун»." },
+      { en: "evening", ru: "и́внин", tr: "Вечер",
+        tip: "Два слога: «ИВ-нин»." },
+      { en: "night", ru: "найт", tr: "Ночь",
+        tip: "«gh» не читается." },
+      { en: "week", ru: "уик", tr: "Неделя",
+        tip: "Долгое «и»." },
+      { en: "month", ru: "манс", tr: "Месяц",
+        tip: "На конце «th» — язык между зубами." },
+      { en: "year", ru: "йир", tr: "Год",
+        tip: "Начинается с «й»: «йир»." },
+      { en: "hour", ru: "а́уэр", tr: "Час",
+        tip: "«h» не читается: «ауэр»." },
+      { en: "minute", ru: "ми́нит", tr: "Минута",
+        tip: "Ударение на первый слог." },
+      { en: "weekend", ru: "уи́кэнд", tr: "Выходные",
+        tip: "Ударение на «уи»." },
+    ] },
+  { id: "w-weather", kind: "words", title: "Погода", level: "A1", icon: "i-sun", minutes: 6,
+    phrases: [
+      { en: "weather", ru: "уэ́зэр", tr: "Погода",
+        tip: "«th» звонкое, язык между зубами." },
+      { en: "sun", ru: "сан", tr: "Солнце",
+        tip: "Короткое «а»." },
+      { en: "rain", ru: "рэйн", tr: "Дождь",
+        tip: "«ai» читается как «эй»." },
+      { en: "snow", ru: "сно́у", tr: "Снег",
+        tip: "«ow» читается как «оу»." },
+      { en: "wind", ru: "уинд", tr: "Ветер",
+        tip: "Короткое «и»." },
+      { en: "warm", ru: "уорм", tr: "Тёплый",
+        tip: "«ar» здесь звучит как «ор»." },
+      { en: "cool", ru: "кул", tr: "Прохладный",
+        tip: "Долгое «у»." },
+      { en: "sunny", ru: "са́ни", tr: "Солнечный",
+        tip: "Ударение на первый слог." },
+      { en: "cloudy", ru: "кла́уди", tr: "Облачный",
+        tip: "«ou» читается как «ау», «d» мягкое." },
+      { en: "umbrella", ru: "амбрэ́лэ", tr: "Зонт",
+        tip: "Ударение на «брэ»." },
+    ] },
+  { id: "w-hard", kind: "words", title: "Трудные звуки", level: "A2", icon: "i-head", minutes: 6,
+    phrases: [
+      { en: "think", ru: "синк", tr: "Думать",
+        tip: "Язык между зубами и выдох — это не русское «с»." },
+      { en: "thirty", ru: "сё́рди", tr: "Тридцать",
+        tip: "«th», потом американское «ёр», а «t» — как «д»." },
+      { en: "world", ru: "уёрлд", tr: "Мир",
+        tip: "Сложное слово: «уёрлд» на одном дыхании." },
+      { en: "word", ru: "уёрд", tr: "Слово",
+        tip: "Как «world», только без «л»." },
+      { en: "walk", ru: "уок", tr: "Гулять, идти пешком",
+        tip: "«l» не читается: «уок»." },
+      { en: "really", ru: "ри́ли", tr: "Действительно",
+        tip: "Американское «р» — язык загнут и не стучит." },
+      { en: "little", ru: "ли́дл", tr: "Маленький, немного",
+        tip: "Оба «t» мягкие: «лидл»." },
+      { en: "comfortable", ru: "ка́мфтэбл", tr: "Удобный",
+        tip: "Три слога, а не четыре: «КАМФ-тэ-бл»." },
+      { en: "vegetable", ru: "вэ́джтэбл", tr: "Овощ",
+        tip: "Три слога: «ВЭДЖ-тэ-бл»." },
+      { en: "clothes", ru: "клоуз", tr: "Одежда",
+        tip: "Звучит почти как «клоуз»." },
+    ] },
 ];
 
 /* =========================================================
@@ -951,9 +1454,13 @@ function stopRecording() {
 
 /* ---- Сравнение сказанного с образцом ---- */
 const CONTR = { "i'll": 'i will', "it's": 'it is', "i'm": 'i am', "i'd": 'i would', "isn't": 'is not', "what's": 'what is', "don't": 'do not', "can't": 'can not', "you're": 'you are', "that's": 'that is', 'cannot': 'can not', 'thanks': 'thanks', 'ok': 'okay' };
+// Распознавание иногда пишет числа цифрами: «5» вместо «five» — переводим в слова
+const NUM1 = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const NUM10 = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const numWords = n => n < 20 ? NUM1[n] : n < 100 ? NUM10[Math.floor(n / 10)] + (n % 10 ? ' ' + NUM1[n % 10] : '') : n === 100 ? 'one hundred' : String(n);
 const norm = w => w.toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z']/g, '');
 function tokens(text) {
-  return text.split(/\s+/).map(norm).filter(Boolean).flatMap(w => (CONTR[w] || w).split(' '));
+  return text.replace(/\b(\d{1,3})(?::00)?\b/g, (m, d) => ' ' + numWords(+d) + ' ').split(/\s+/).map(norm).filter(Boolean).flatMap(w => (CONTR[w] || w).split(' '));
 }
 function lev(a, b) {   // расстояние Левенштейна — прощаем мелкие различия распознавания
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
@@ -999,25 +1506,36 @@ function renderHome() {
   const part = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
   $('#hello-title').textContent = tgUser && tgUser.first_name ? `${part}, ${tgUser.first_name}!` : `${part}!`;
 
-  const goal = 5;
+  const goal = 8;   // примерно один урок в день
   const n = S.day === today() ? S.dayCount : 0;
   $('#goal-num').textContent = `${Math.min(n, 99)}/${goal}`;
   const C = 226.2;
   const off = C * (1 - Math.min(1, n / goal));
   const bar = $('#goal-bar');
   if (motion) A.animate(bar, { strokeDashoffset: [C, off], duration: 1100, ease: 'outCubic' }); else bar.setAttribute('stroke-dashoffset', off);
-  $('#hello-sub').textContent = n >= goal ? 'Цель на сегодня выполнена. Можно позаниматься ещё — или спокойно отдыхать.' : '5–10 минут в день — и фразы сами начнут звучать.';
+  $('#hello-sub').textContent = n >= goal ? 'Цель на сегодня выполнена. Можно позаниматься ещё — или спокойно отдыхать.' : '5–10 минут в день — и английский сам начнёт звучать.';
   $('#streak-txt').innerHTML = S.streak > 0 && (S.lastDay === today() || isYesterday(S.lastDay))
     ? `Занимаетесь <b>${S.streak} ${plural(S.streak, 'день', 'дня', 'дней')}</b> подряд. Так держать!`
     : 'Начните сегодня — первая чашка всегда самая приятная.';
 
   const next = nextLessonIdx();
-  $('#lessons').innerHTML = LESSONS.map((l, i) => {
+  if (!UI.tab) UI.tab = LESSONS[next].kind;            // по умолчанию — вкладка следующего урока
+  for (const k of ['phrases', 'words']) {
+    const list = LESSONS.filter(l => l.kind === k);
+    $(`#tab-n-${k}`).textContent = list.reduce((a, l) => a + l.phrases.length, 0);
+    $(`[data-tab="${k}"]`).setAttribute('aria-pressed', String(UI.tab === k));
+  }
+  const shown = LESSONS.map((l, i) => [l, i]).filter(([l]) => l.kind === UI.tab);
+  const passed = shown.filter(([l]) => S.best[l.id] != null).length;
+  $('#tab-note').textContent = `${UI.tab === 'words' ? 'Словарь' : 'Разговорные фразы'}: пройдено ${passed} из ${shown.length} ${plural(shown.length, 'урока', 'уроков', 'уроков')}`;
+  $('#lessons').innerHTML = shown.map(([l, i]) => {
     const best = S.best[l.id];
     const badge = best != null ? `<span class="badge badge--done">${best}%</span>` : i === next ? '<span class="badge badge--next">Дальше</span>' : '<span class="badge">Новый</span>';
+    const n = l.phrases.length;
+    const what = l.kind === 'words' ? plural(n, 'слово', 'слова', 'слов') : plural(n, 'фраза', 'фразы', 'фраз');
     return `<button class="card lesson-card" type="button" data-lesson="${i}">
       <span class="lesson-card__ico"><svg class="i"><use href="#${l.icon}"/></svg></span>
-      <span><h3>${esc(l.title)}</h3><p>${l.phrases.length} фраз · ~${l.minutes} минут · ${l.level}</p></span>
+      <span><h3>${esc(l.title)}</h3><p>${n} ${what} · ~${l.minutes} мин · ${l.level}</p></span>
       ${badge}</button>`;
   }).join('');
   $('#home-cta').textContent = S.best[LESSONS[next].id] != null ? `Повторить: ${LESSONS[next].title}` : `Начать: ${LESSONS[next].title}`;
@@ -1030,9 +1548,12 @@ const nextLessonIdx = () => { const i = LESSONS.findIndex(l => S.best[l.id] == n
 function renderPhrase() {
   const l = LESSONS[L.lesson], p = cur();
   $('#bar-title').textContent = l.title;
-  $('#bar-topic').textContent = `Уровень ${l.level} · бытовые фразы`;
+  const isWords = l.kind === 'words';
+  $('#bar-topic').textContent = `Уровень ${l.level} · ${isWords ? 'полезные слова' : 'бытовые фразы'}`;
   $('#bar-step').textContent = `${L.step + 1} / ${l.phrases.length}`;
-  $('#phrase-chip').textContent = `Фраза ${L.step + 1}`;
+  $('#phrase-chip').textContent = `${isWords ? 'Слово' : 'Фраза'} ${L.step + 1}`;
+  $('#phrase').classList.toggle('phrase--word', isWords);
+  $('#phrase-help').textContent = isWords ? 'Послушайте и повторите вслух 2–3 раза' : 'Нажмите на слово, чтобы услышать его отдельно';
   // Каждое слово — отдельная кнопка: нажали — услышали слово
   $('#phrase').innerHTML = p.en.split(' ').map((w, i) => `<span class="word" role="button" tabindex="0" data-i="${i}" data-w="${esc(w)}">${esc(w)}</span>`).join(' ');
   $('#ru-read').innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span><small>Произносится так</small><b>${esc(p.ru)}</b></span>`;
@@ -1130,7 +1651,7 @@ function showSelfCheck(url) {
   const head = url
     ? `<p class="fb-title">Сравните на слух</p><p class="fb-sub">Послушайте себя, потом образец. Похоже по ритму и мелодии?</p>
        <div class="fb-actions"><button class="btn btn--soft" type="button" data-act="mine"><svg class="i"><use href="#i-me"/></svg>Моя запись</button><button class="btn btn--soft" type="button" data-act="listen"><svg class="i"><use href="#i-play"/></svg>Образец</button></div>`
-    : `<p class="fb-title">Скажите фразу вслух 2–3 раза</p><p class="fb-sub">Сначала медленно, потом в обычном темпе. Проверьте себя:</p>
+    : `<p class="fb-title">Скажите ${LESSONS[L.lesson].kind === 'words' ? 'слово' : 'фразу'} вслух 2–3 раза</p><p class="fb-sub">Сначала медленно, потом в обычном темпе. Проверьте себя:</p>
        <ul class="checklist">${checklist(p).map(c => `<li>${esc(c)}</li>`).join('')}</ul>`;
   fb.innerHTML = `${head}
     <div class="self-rate" role="group" aria-label="Как получилось?">
@@ -1218,16 +1739,17 @@ function finishLesson() {
   if (answered.length) { S.best[l.id] = Math.max(S.best[l.id] || 0, avg); S.done[l.id] = (S.done[l.id] || 0) + 1; save(); }
 
   const name = tgUser && tgUser.first_name ? `, ${tgUser.first_name}` : '';
-  const [title, msg] = !answered.length ? ['Урок пролистан', 'В следующий раз попробуйте повторить хотя бы пару фраз вслух — так они запомнятся гораздо быстрее.']
-    : avg >= 85 ? [`Великолепно${name}!`, 'Фразы звучат уверенно и по-американски. Завтра они вспомнятся сами — проверьте!']
-    : avg >= 60 ? [`Хорошая работа${name}!`, 'Ещё пара повторений — и эти фразы станут вашими. Спокойно, в своём темпе.']
+  const W = l.kind === 'words';
+  const [title, msg] = !answered.length ? ['Урок пролистан', `В следующий раз попробуйте повторить хотя бы пару ${W ? 'слов' : 'фраз'} вслух — так они запомнятся гораздо быстрее.`]
+    : avg >= 85 ? [`Великолепно${name}!`, `${W ? 'Слова' : 'Фразы'} звучат уверенно и по-американски. Завтра они вспомнятся сами — проверьте!`]
+    : avg >= 60 ? [`Хорошая работа${name}!`, `Ещё пара повторений — и эти ${W ? 'слова' : 'фразы'} станут вашими. Спокойно, в своём темпе.`]
     : [`Вы молодец${name}!`, 'Самое трудное — начать говорить вслух. Пройдите урок ещё раз, с медленным голосом.'];
   $('#done-title').textContent = title;
   $('#done-msg').textContent = msg;
   $('#st-phrases').textContent = answered.length;
   $('#st-score').textContent = answered.length ? `${avg}%` : '—';
   $('#st-time').textContent = mins;
-  $('#st-phrases-l').textContent = plural(answered.length, 'фраза', 'фразы', 'фраз');
+  $('#st-phrases-l').textContent = W ? plural(answered.length, 'слово', 'слова', 'слов') : plural(answered.length, 'фраза', 'фразы', 'фраз');
   $('#st-time-l').textContent = plural(mins, 'минута', 'минуты', 'минут');
   $('#results').innerHTML = l.phrases.map((p, i) => {
     const s = L.scores[i];
@@ -1315,6 +1837,7 @@ function closeSettings() {
 /* =========================================================
    10. ОБРАБОТЧИКИ (один делегированный обработчик на весь документ)
    ========================================================= */
+const UI = { tab: '' };   // какая вкладка уроков открыта
 document.addEventListener('click', e => {
   const t = e.target;
   const btn = t.closest('button, .word');
@@ -1347,6 +1870,7 @@ document.addEventListener('click', e => {
       { const keep = { rate: S.rate, voice: S.voice, ru: S.ru }; S = Object.assign(blank(), keep); save(); renderHome(); btn.dataset.confirm = ''; btn.textContent = 'Сбросить прогресс'; toast('Прогресс сброшен'); closeSettings(); }
       return;
   }
+  if (btn.dataset.tab) { if (UI.tab !== btn.dataset.tab) { UI.tab = btn.dataset.tab; haptic.tap(); renderHome(); animate('.lesson-card, #tab-note', { opacity: [0, 1], translateY: [10, 0], duration: 360, delay: A ? A.stagger(35) : 0, ease: 'outCubic' }); } return; }
   if (btn.dataset.rate) { S.rate = +btn.dataset.rate; save(); applyPrefs(); haptic.tap(); return; }
   if (btn.dataset.rateSelf) { commitScore(+btn.dataset.rateSelf); haptic.ok(); afterSelfRate(+btn.dataset.rateSelf); return; }
   if (btn.dataset.act) {
